@@ -1,0 +1,97 @@
+<div class="account-content">
+    <div class="login-wrapper login-new">
+        <div class="row w-100">
+            <div class="col-lg-5 mx-auto">
+                <div class="login-content user-login">
+                    <form [formGroup]="signinForm" (ngSubmit)="onSubmit()">
+                        <div class="login-logo">
+                            <img src="assets/img/logo.svg" alt="img">
+                            <a [routerLink]="routes.index" class="login-logo logo-white">
+                                <img src="assets/img/logo-white.svg" alt="Img">
+                            </a>
+                        </div>
+                        <div class="card">
+                            <div class="card-body p-5">
+                                <div class="login-userheading">
+                                    <h3>Sign In</h3>
+                                    <h4>Access the MyFlexiPOS panel using your email and passcode.</h4>
+                                </div>
+                                <!-- Error Alert -->
+                                <div *ngIf="error$ | async as error"
+                                    class="alert alert-danger alert-dismissible fade show mb-3" role="alert">
+                                    {{ error }}
+                                    <button type="button" class="btn-close" aria-label="Close"
+                                        (click)="clearError()"></button>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Username<span class="text-danger">*</span></label>
+                                    <div class="input-group">
+                                        <input type="text" class="form-control border-end-0" formControlName="username"
+                                            [class.is-invalid]="signinForm.get('username')?.invalid && signinForm.get('username')?.touched">
+                                        <span class="input-group-text border-start-0">
+                                            <i class="ti ti-user"></i>
+                                        </span>
+                                    </div>
+                                    <div *ngIf="signinForm.get('username')?.invalid && signinForm.get('username')?.touched"
+                                        class="text-danger small mt-1">
+                                        <span *ngIf="signinForm.get('username')?.errors?.['required']">Username is
+                                            required</span>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Password <span class="text-danger"> *</span></label>
+                                    <div class="pass-group">
+                                        <input [type]="password[1] ? 'text' : 'password'"
+                                            class="pass-input form-control" formControlName="password"
+                                            [class.is-invalid]="signinForm.get('password')?.invalid && signinForm.get('password')?.touched">
+                                        <span class="ti toggle-password text-gray-9"
+                                            [ngClass]="password[1] ? 'ti-eye' : 'ti-eye-off'"
+                                            (click)="togglePassword(1)"></span>
+                                    </div>
+                                    <div *ngIf="signinForm.get('password')?.invalid && signinForm.get('password')?.touched"
+                                        class="text-danger small mt-1">
+                                        <span *ngIf="signinForm.get('password')?.errors?.['required']">Password is
+                                            required</span>
+                                        <span *ngIf="signinForm.get('password')?.errors?.['minlength']">Password must be
+                                            at least 6 characters</span>
+                                    </div>
+                                </div>
+                                <div class="form-login authentication-check">
+                                    <div class="row">
+                                        <div class="col-12 d-flex align-items-center justify-content-between">
+                                            <div class="custom-control custom-checkbox">
+                                                <!-- <label class="checkboxs ps-4 mb-0 pb-0 line-height-1 fs-16 text-gray-6">
+                                                    <input type="checkbox" class="form-control">
+                                                    <span class="checkmarks"></span>Remember me
+                                                </label> -->
+                                            </div>
+                                            <div class="text-end">
+                                                <a class="text-orange fs-16 fw-medium"
+                                                    [routerLink]="routes.forgotPassword3">Forgot Password?</a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-login">
+                                    <button type="submit" class="btn btn-primary w-100"
+                                        [disabled]="signinForm.invalid || (isLoading$ | async)">
+                                        <span *ngIf="isLoading$ | async; else signInText">
+                                            <span class="spinner-border spinner-border-sm me-2" role="status"
+                                                aria-hidden="true"></span>
+                                            Signing In...
+                                        </span>
+                                        <ng-template #signInText>Sign In</ng-template>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="my-4 d-flex justify-content-center align-items-center copyright-text">
+                    <p>Copyright &copy; {{ year }} <a href="https://myflexipos.com" target="_blank" class="link-primary">MyFlexiPOS</a>. All Right Reserved</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

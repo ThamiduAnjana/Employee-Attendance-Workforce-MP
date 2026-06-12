@@ -1,0 +1,17 @@
+.add-product-form {
+  .summary-text {
+    white-space: pre-wrap;
+    font-size: 0.9rem;
+    color: var(--bs-body-color);
+  }
+  .form-actions {
+    .btn { min-width: 6rem; }
+  }
+}
+
+@media (max-width: 576px) {
+  .add-product-form .form-actions {
+    flex-direction: column;
+    .btn { width: 100%; margin-left: 0 !important; margin-top: 0.5rem; }
+  }
+}

@@ -1,0 +1,476 @@
+<div class="page-header">
+    <div class="add-item d-flex">
+      <div class="page-title">
+        <h4>Product Details</h4>
+      <h6>{{ productName }} – {{ SKU }}</h6>
+      </div>
+    </div>
+    <ul class="table-top-head">
+      <li>
+        <a data-bs-toggle="tooltip" data-bs-placement="top" matTooltip="Refresh" matTooltipPosition="above"><i
+            class="ti ti-refresh"></i></a>
+      </li>
+      <li>
+        <a [routerLink]="routes.editProduct" class="btn btn-primary w-100">
+        <i class="feather icon-edit me-2 text-white"></i>Edit Product
+      </a>
+      </li>
+      <li>
+        <div class="page-btn mt-0 ml-0">
+          <a [routerLink]="routes.productList" class="btn btn-secondary w-100">
+            <i class="feather icon-arrow-left me-2"></i>Back to Product List
+          </a>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+<div class="product-details-view">
+  <ul class="nav nav-tabs mb-4" id="productDetailsTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button type="button" class="nav-link active" id="tab-dashboard" data-bs-toggle="tab" data-bs-target="#pane-dashboard"
+        role="tab" aria-controls="pane-dashboard" aria-selected="true">
+        <i class="feather icon-activity me-2"></i>Dashboard
+      </button>
+    </li>
+     <li class="nav-item" role="presentation">
+      <button type="button" class="nav-link" id="tab-data" data-bs-toggle="tab" data-bs-target="#pane-data"
+        role="tab" aria-controls="pane-data" aria-selected="false">
+        <i class="feather icon-info me-2"></i>Product Data
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button type="button" class="nav-link" id="tab-batch-lot" data-bs-toggle="tab" data-bs-target="#pane-batch-lot"
+        role="tab" aria-controls="pane-batch-lot" aria-selected="false">
+        <i class="feather icon-package me-2"></i>Batch &amp; Lot
+        @if (batchLotRows.length > 0) {
+          <span class="badge bg-secondary ms-1">{{ batchLotRows.length }}</span>
+        }
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button type="button" class="nav-link" id="tab-pricing" data-bs-toggle="tab" data-bs-target="#pane-pricing"
+        role="tab" aria-controls="pane-pricing" aria-selected="false">
+        <i class="feather icon-dollar-sign me-2"></i>Pricing &amp; Cost
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button type="button" class="nav-link" id="tab-history" data-bs-toggle="tab" data-bs-target="#pane-history"
+        role="tab" aria-controls="pane-history" aria-selected="false">
+        <i class="feather icon-clock me-2"></i>Product History
+        @if (productLogs.length > 0) {
+          <span class="badge bg-primary ms-1">{{ productLogs.length }}</span>
+        }
+      </button>
+    </li>
+   
+    
+  </ul>
+
+  <div class="tab-content" id="productDetailsTabContent">
+    <!-- Tab 1: Product Dashboard -->
+    <div class="tab-pane fade show active" id="pane-dashboard" role="tabpanel" aria-labelledby="tab-dashboard">
+      <div class="row g-3 mb-4">
+        <div class="col-md-3 col-6">
+          <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+              <div class="d-flex align-items-center">
+                <div class="flex-shrink-0 bg-primary bg-opacity-10 rounded p-2">
+                  <i class="feather icon-shopping-cart text-white fs-4"></i>
+                </div>
+                <div class="ms-3">
+                  <p class="text-muted small mb-0">Total Sale Qty</p>
+                  <h5 class="mb-0 fw-bold">{{ totalSaleQty }}</h5>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3 col-6">
+          <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+              <div class="d-flex align-items-center">
+                <div class="flex-shrink-0 bg-success bg-opacity-10 rounded p-2">
+                  <i class="feather icon-dollar-sign text-success fs-4"></i>
+                </div>
+                <div class="ms-3">
+                  <p class="text-muted small mb-0">Total Sales</p>
+                  <h5 class="mb-0 fw-bold">${{ totalSales | number : '1.2-2' }}</h5>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3 col-6">
+          <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+              <div class="d-flex align-items-center">
+                <div class="flex-shrink-0 bg-info bg-opacity-10 rounded p-2">
+                  <i class="feather icon-truck text-info fs-4"></i>
+                </div>
+                <div class="ms-3">
+                  <p class="text-muted small mb-0">Total Purchase Qty</p>
+                  <h5 class="mb-0 fw-bold">{{ totalPurchaseQty }}</h5>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3 col-6">
+          <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+              <div class="d-flex align-items-center">
+                <div class="flex-shrink-0 bg-warning bg-opacity-10 rounded p-2">
+                  <i class="feather icon-trending-up text-warning fs-4"></i>
+                </div>
+                <div class="ms-3">
+                  <p class="text-muted small mb-0">Profit</p>
+                  <h5 class="mb-0 fw-bold">${{ profit | number : '1.2-2' }} <small class="text-success">({{ profitMarginPct }}%)</small></h5>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Additional Dashboard Metrics -->
+      <div class="row g-3 mb-4">
+        <div class="col-md-3 col-6">
+          <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+              <div class="d-flex align-items-center">
+                <div class="flex-shrink-0 bg-danger bg-opacity-10 rounded p-2">
+                  <i class="feather icon-alert-circle text-danger fs-4"></i>
+                </div>
+                <div class="ms-3">
+                  <p class="text-muted small mb-0">Current Stock</p>
+                  <h5 class="mb-0 fw-bold">{{ openingStock }}</h5>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3 col-6">
+          <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+              <div class="d-flex align-items-center">
+                <div class="flex-shrink-0 bg-secondary bg-opacity-10 rounded p-2">
+                  <i class="feather icon-layers text-secondary fs-4"></i>
+                </div>
+                <div class="ms-3">
+                  <p class="text-muted small mb-0">Total Purchase Cost</p>
+                  <h5 class="mb-0 fw-bold">${{ totalPurchaseCost | number : '1.2-2' }}</h5>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3 col-6">
+          <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+              <div class="d-flex align-items-center">
+                <div class="flex-shrink-0 bg-purple bg-opacity-10 rounded p-2">
+                  <i class="feather icon-box text-white fs-4"></i>
+                </div>
+                <div class="ms-3">
+                  <p class="text-muted small mb-0">Min Stock Level</p>
+                  <h5 class="mb-0 fw-bold">{{ minStockLevel }}</h5>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3 col-6">
+          <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+              <div class="d-flex align-items-center">
+                <div class="flex-shrink-0 bg-teal bg-opacity-10 rounded p-2">
+                  <i class="feather icon-repeat text-white fs-4"></i>
+                </div>
+                <div class="ms-3">
+                  <p class="text-muted small mb-0">Reorder Level</p>
+                  <h5 class="mb-0 fw-bold">{{ reorderLevel }}</h5>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Product behaviour: Sales vs Purchase -->
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-transparent border-0">
+          <h5 class="card-title mb-0"><i class="feather icon-bar-chart-2 me-2"></i>Product Behaviour – Sales vs Purchase</h5>
+        </div>
+        <div class="card-body">
+          <div class="product-behaviour-chart border rounded p-4 bg-light" style="min-height: 280px;">
+            <p class="text-muted small mb-2">Sales and purchase quantities by month (chart data ready for Chart.js / ApexCharts).</p>
+            <div class="row g-2">
+              <div class="col-md-6">
+                <table class="table table-sm table-bordered mb-0">
+                  <thead class="table-light">
+                    <tr><th>Month</th><th class="text-end">Sales</th><th class="text-end">Purchase</th></tr>
+                  </thead>
+                  <tbody>
+                    @for (i of salesVsPurchaseLabels; track i) {
+                      <tr>
+                        <td>{{ i }}</td>
+                        <td class="text-end">{{ salesData[$index] }}</td>
+                        <td class="text-end">{{ purchaseData[$index] }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+              <div class="col-md-6">
+                <div class="chart-canvas-wrap">
+                  <canvas #salesPurchaseChart aria-label="Sales vs Purchase chart" role="img"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 2: Product History -->
+    <div class="tab-pane fade" id="pane-history" role="tabpanel" aria-labelledby="tab-history">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-transparent">
+          <h5 class="card-title mb-0"><i class="feather icon-clock me-2"></i>Product Logs</h5>
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Date</th>
+                  <th>Time</th>
+                  <th>Action</th>
+                  <th>User</th>
+                  <th>Details</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (log of productLogs; track log.date + log.time + log.action) {
+                  <tr>
+                    <td>{{ log.date }}</td>
+                    <td>{{ log.time }}</td>
+                    <td><span class="badge bg-light text-dark">{{ log.action }}</span></td>
+                    <td>{{ log.user }}</td>
+                    <td>{{ log.details }}</td>
+                  </tr>
+                }
+                @if (productLogs.length === 0) {
+                  <tr>
+                    <td colspan="5" class="text-center text-muted py-4">No product logs found.</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 3: Product Data -->
+    <div class="tab-pane fade" id="pane-data" role="tabpanel" aria-labelledby="tab-data">
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-transparent">
+          <h5 class="card-title mb-0"><i class="feather icon-info me-2"></i>General Information</h5>
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-4 col-6">
+              <label class="form-label text-muted">Product Name</label>
+              <p class="mb-0 fw-medium">{{ productName }}</p>
+            </div>
+            <div class="col-md-4 col-6">
+              <label class="form-label text-muted">SKU</label>
+              <p class="mb-0 fw-medium">{{ SKU }}</p>
+            </div>
+            <div class="col-md-4 col-6">
+              <label class="form-label text-muted">Barcode</label>
+              <p class="mb-0 fw-medium">{{ barcode || '—' }}</p>
+            </div>
+            <div class="col-md-4 col-6">
+              <label class="form-label text-muted">Other Name / Sort Name</label>
+              <p class="mb-0 fw-medium">{{ subName || sortName || '—' }}</p>
+            </div>
+            <div class="col-md-4 col-6">
+              <label class="form-label text-muted">Industry Type</label>
+              <p class="mb-0 fw-medium">{{ industryType }}</p>
+            </div>
+            <div class="col-md-4 col-6">
+              <label class="form-label text-muted">Product Type</label>
+              <p class="mb-0 fw-medium">{{ productType }}</p>
+            </div>
+            <div class="col-md-4 col-6">
+              <label class="form-label text-muted">Category</label>
+              <p class="mb-0 fw-medium">{{ category || '—' }}</p>
+            </div>
+            <div class="col-md-4 col-6">
+              <label class="form-label text-muted">Brand</label>
+              <p class="mb-0 fw-medium">{{ brand || '—' }}</p>
+            </div>
+            <div class="col-md-4 col-6">
+              <label class="form-label text-muted">Unit</label>
+              <p class="mb-0 fw-medium">{{ unit || '—' }}</p>
+            </div>
+            <div class="col-md-4 col-6">
+              <label class="form-label text-muted">Weight</label>
+              <p class="mb-0 fw-medium">{{ weight || '—' }}</p>
+            </div>
+            <div class="col-md-4 col-6">
+              <label class="form-label text-muted">Rack No</label>
+              <p class="mb-0 fw-medium">{{ rackNo || '—' }}</p>
+            </div>
+            <div class="col-md-4 col-6">
+              <label class="form-label text-muted">Branch</label>
+              <p class="mb-0 fw-medium">{{ branch || '—' }}</p>
+            </div>
+            <div class="col-md-4 col-6">
+              <label class="form-label text-muted">Warehouse</label>
+              <p class="mb-0 fw-medium">{{ warehouse || '—' }}</p>
+            </div>
+            <div class="col-md-4 col-6">
+              <label class="form-label text-muted">HS Code</label>
+              <p class="mb-0 fw-medium">{{ hsCode || '—' }}</p>
+            </div>
+            <div class="col-md-4 col-6">
+              <label class="form-label text-muted">Status</label>
+              <p class="mb-0 fw-medium">{{ status }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-transparent">
+          <h5 class="card-title mb-0"><i class="feather icon-package me-2"></i>Inventory</h5>
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-3 col-6">
+              <label class="form-label text-muted">Opening Stock</label>
+              <p class="mb-0 fw-medium">{{ openingStock }}</p>
+            </div>
+            <div class="col-md-3 col-6">
+              <label class="form-label text-muted">Min Stock Level</label>
+              <p class="mb-0 fw-medium">{{ minStockLevel }}</p>
+            </div>
+            <div class="col-md-3 col-6">
+              <label class="form-label text-muted">Reorder Level</label>
+              <p class="mb-0 fw-medium">{{ reorderLevel }}</p>
+            </div>
+            <div class="col-md-3 col-6">
+              <label class="form-label text-muted">Stock Valuation</label>
+              <p class="mb-0 fw-medium">{{ stockValuationMethod }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 4: Batch and Lot -->
+    <div class="tab-pane fade" id="pane-batch-lot" role="tabpanel" aria-labelledby="tab-batch-lot">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-transparent">
+          <h5 class="card-title mb-0"><i class="feather icon-package me-2"></i>Batch &amp; Lot with Quantities and Expiry</h5>
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-bordered align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Batch No</th>
+                  <th>Lot No</th>
+                  <th>MFG Date</th>
+                  <th>Expiry Date</th>
+                  <th class="text-end">Quantity</th>
+                  <th class="text-end">Cost Price</th>
+                  <th>Location</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of batchLotRows; track row.batchNo + row.lotNo) {
+                  <tr>
+                    <td>{{ row.batchNo }}</td>
+                    <td>{{ row.lotNo }}</td>
+                    <td>{{ row.mfgDate }}</td>
+                    <td>{{ row.expiryDate }}</td>
+                    <td class="text-end">{{ row.quantity }}</td>
+                    <td class="text-end">{{ row.costPrice | number : '1.2-2' }}</td>
+                    <td>{{ row.location }}</td>
+                    <td><span class="badge" [class.bg-success]="row.status === 'active'" [class.bg-danger]="row.status === 'expired'" [class.bg-secondary]="row.status === 'blocked'">{{ row.status }}</span></td>
+                  </tr>
+                }
+                @if (batchLotRows.length === 0) {
+                  <tr>
+                    <td colspan="8" class="text-center text-muted py-4">No batch/lot records.</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 5: Pricing and Cost -->
+    <div class="tab-pane fade" id="pane-pricing" role="tabpanel" aria-labelledby="tab-pricing">
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-transparent">
+          <h5 class="card-title mb-0"><i class="feather icon-dollar-sign me-2"></i>Pricing &amp; Cost</h5>
+        </div>
+        <div class="card-body">
+          <div class="row g-3 mb-4">
+            <div class="col-md-4 col-6">
+              <label class="form-label text-muted">Default Cost Price</label>
+              <p class="mb-0 fw-medium">{{ defaultCostPrice | number : '1.2-2' }}</p>
+            </div>
+            <div class="col-md-4 col-6">
+              <label class="form-label text-muted">Tax Group</label>
+              <p class="mb-0 fw-medium">{{ taxGroup }}</p>
+            </div>
+            <div class="col-md-4 col-6">
+              <label class="form-label text-muted">Tax Type</label>
+              <p class="mb-0 fw-medium">{{ taxType }}</p>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-bordered align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>UOM</th>
+                  <th>Location</th>
+                  <th>Price Type</th>
+                  <th class="text-end">Min Qty</th>
+                  <th class="text-end">Max Qty</th>
+                  <th class="text-end">Price</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of pricingRows; track row.priceType + row.uom) {
+                  <tr>
+                    <td>{{ row.uom }}</td>
+                    <td>{{ row.location }}</td>
+                    <td>{{ row.priceType }}</td>
+                    <td class="text-end">{{ row.minQty }}</td>
+                    <td class="text-end">{{ row.maxQty }}</td>
+                    <td class="text-end fw-medium">{{ row.price | number : '1.2-2' }}</td>
+                  </tr>
+                }
+                @if (pricingRows.length === 0) {
+                  <tr>
+                    <td colspan="6" class="text-center text-muted py-4">No pricing rows.</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

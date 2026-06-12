@@ -1,0 +1,345 @@
+<div class="modal-header custom-modal-header">
+  <div class="page-title">
+    <h4>{{ isEditMode ? 'Edit Customer' : 'Add Customer' }}</h4>
+  </div>
+  <button type="button" class="btn-close" (click)="onCancel()" aria-label="Close"></button>
+</div>
+
+<form [formGroup]="form" (ngSubmit)="onSubmit()">
+  <div class="modal-body">
+    <!-- Tabs Navigation -->
+    <ul class="nav nav-tabs mb-3" id="customerTabs" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button type="button" class="nav-link active" id="tab-basic" data-bs-toggle="tab"
+          data-bs-target="#pane-basic" role="tab" aria-controls="pane-basic" aria-selected="true">
+          Basic Details
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button type="button" class="nav-link" id="tab-location" data-bs-toggle="tab"
+          data-bs-target="#pane-location" role="tab" aria-controls="pane-location" aria-selected="false">
+          Location Details
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button type="button" class="nav-link" id="tab-additional" data-bs-toggle="tab"
+          data-bs-target="#pane-additional" role="tab" aria-controls="pane-additional" aria-selected="false">
+          Additional Info
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button type="button" class="nav-link" id="tab-upload" data-bs-toggle="tab"
+          data-bs-target="#pane-upload" role="tab" aria-controls="pane-upload" aria-selected="false">
+          Upload Image
+        </button>
+      </li>
+    </ul>
+
+    <!-- Tab Content -->
+    <div class="tab-content" id="customerTabContent">
+      <!-- Basic Details Tab -->
+      <div class="tab-pane fade show active" id="pane-basic" role="tabpanel" aria-labelledby="tab-basic">
+        <div class="row">
+          <div class="col-lg-3">
+            <div class="mb-3">
+              <label class="form-label">Title <span class="text-danger ms-1">*</span></label>
+              <mat-select formControlName="title" class="custom-mat-select select">
+                <mat-option value="">Select Title</mat-option>
+                @for (title of titleOptions; track title) {
+                <mat-option [value]="title">{{ title }}</mat-option>
+                }
+              </mat-select>
+              @if (form.get('title')?.hasError('required') && form.get('title')?.touched) {
+              <small class="text-danger">Title is required</small>
+              }
+            </div>
+          </div>
+
+          <div class="col-lg-3">
+            <div class="mb-3">
+              <label class="form-label">First Name <span class="text-danger ms-1">*</span></label>
+              <input type="text" class="form-control" formControlName="firstName" placeholder="Enter first name">
+              @if (form.get('firstName')?.hasError('required') && form.get('firstName')?.touched) {
+              <small class="text-danger">First name is required</small>
+              }
+            </div>
+          </div>
+
+          <div class="col-lg-3">
+            <div class="mb-3">
+              <label class="form-label">Middle Name</label>
+              <input type="text" class="form-control" formControlName="middleName" placeholder="Enter middle name">
+            </div>
+          </div>
+
+          <div class="col-lg-3">
+            <div class="mb-3">
+              <label class="form-label">Last Name <span class="text-danger ms-1">*</span></label>
+              <input type="text" class="form-control" formControlName="lastName" placeholder="Enter last name">
+              @if (form.get('lastName')?.hasError('required') && form.get('lastName')?.touched) {
+              <small class="text-danger">Last name is required</small>
+              }
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="mb-3">
+              <label class="form-label">Mobile Number <span class="text-danger ms-1">*</span></label>
+              <input type="tel" class="form-control" formControlName="mobileNumber" placeholder="Enter mobile number">
+              @if (form.get('mobileNumber')?.hasError('required') && form.get('mobileNumber')?.touched) {
+              <small class="text-danger">Mobile number is required</small>
+              }
+              @if (form.get('mobileNumber')?.hasError('pattern') && form.get('mobileNumber')?.touched) {
+              <small class="text-danger">Mobile number must be at least 10 digits</small>
+              }
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="mb-3">
+              <label class="form-label">Customer Group <span class="text-danger ms-1">*</span></label>
+              <mat-select formControlName="customerGroup" class="custom-mat-select select">
+                <mat-option value="">Select Group</mat-option>
+                @for (group of customerGroupOptions; track group) {
+                <mat-option [value]="group">{{ group }}</mat-option>
+                }
+              </mat-select>
+              @if (form.get('customerGroup')?.hasError('required') && form.get('customerGroup')?.touched) {
+              <small class="text-danger">Customer group is required</small>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Location Details Tab -->
+      <div class="tab-pane fade" id="pane-location" role="tabpanel" aria-labelledby="tab-location">
+        <div class="row">
+          <div class="col-lg-6">
+            <div class="mb-3">
+              <label class="form-label">Date Of Birth</label>
+              <input type="date" class="form-control" formControlName="dateOfBirth">
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="mb-3">
+              <label class="form-label">Alternate Mobile Number</label>
+              <input type="tel" class="form-control" formControlName="alternateMobileNumber" placeholder="Enter alternate mobile">
+              @if (form.get('alternateMobileNumber')?.hasError('pattern') && form.get('alternateMobileNumber')?.touched) {
+              <small class="text-danger">Must be at least 10 digits</small>
+              }
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="mb-3">
+              <label class="form-label">Land Line Number</label>
+              <input type="tel" class="form-control" formControlName="landLineNumber" placeholder="Enter land line number">
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="mb-3">
+              <label class="form-label">NIC</label>
+              <input type="text" class="form-control" formControlName="nic" placeholder="Enter NIC">
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="mb-3">
+              <label class="form-label">Email <span class="text-danger ms-1">*</span></label>
+              <input type="email" class="form-control" formControlName="email" placeholder="Enter email">
+              @if (form.get('email')?.hasError('required') && form.get('email')?.touched) {
+              <small class="text-danger">Email is required</small>
+              }
+              @if (form.get('email')?.hasError('email') && form.get('email')?.touched) {
+              <small class="text-danger">Please enter a valid email</small>
+              }
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="mb-3">
+              <label class="form-label">Business Name</label>
+              <input type="text" class="form-control" formControlName="businessName" placeholder="Enter business name">
+            </div>
+          </div>
+
+          <div class="col-lg-12">
+            <div class="mb-3">
+              <label class="form-label">Address Line 1 <span class="text-danger ms-1">*</span></label>
+              <input type="text" class="form-control" formControlName="addressLine1" placeholder="Enter address line 1">
+              @if (form.get('addressLine1')?.hasError('required') && form.get('addressLine1')?.touched) {
+              <small class="text-danger">Address line 1 is required</small>
+              }
+            </div>
+          </div>
+
+          <div class="col-lg-12">
+            <div class="mb-3">
+              <label class="form-label">Address Line 2</label>
+              <input type="text" class="form-control" formControlName="addressLine2" placeholder="Enter address line 2">
+            </div>
+          </div>
+
+          <div class="col-lg-3">
+            <div class="mb-3">
+              <label class="form-label">City <span class="text-danger ms-1">*</span></label>
+              <mat-select formControlName="city" class="custom-mat-select select">
+                <mat-option value="">Select City</mat-option>
+                @for (city of cityOptions; track city) {
+                <mat-option [value]="city">{{ city }}</mat-option>
+                }
+              </mat-select>
+              @if (form.get('city')?.hasError('required') && form.get('city')?.touched) {
+              <small class="text-danger">City is required</small>
+              }
+            </div>
+          </div>
+
+          <div class="col-lg-3">
+            <div class="mb-3">
+              <label class="form-label">Suburb</label>
+              <input type="text" class="form-control" formControlName="suburb" placeholder="Enter suburb">
+            </div>
+          </div>
+
+          <div class="col-lg-3">
+            <div class="mb-3">
+              <label class="form-label">State <span class="text-danger ms-1">*</span></label>
+              <mat-select formControlName="state" class="custom-mat-select select">
+                <mat-option value="">Select State</mat-option>
+                @for (state of stateOptions; track state) {
+                <mat-option [value]="state">{{ state }}</mat-option>
+                }
+              </mat-select>
+              @if (form.get('state')?.hasError('required') && form.get('state')?.touched) {
+              <small class="text-danger">State is required</small>
+              }
+            </div>
+          </div>
+
+          <div class="col-lg-3">
+            <div class="mb-3">
+              <label class="form-label">Zip Code <span class="text-danger ms-1">*</span></label>
+              <input type="text" class="form-control" formControlName="zipCode" placeholder="Enter zip code">
+              @if (form.get('zipCode')?.hasError('required') && form.get('zipCode')?.touched) {
+              <small class="text-danger">Zip code is required</small>
+              }
+            </div>
+          </div>
+
+          <div class="col-lg-12">
+            <div class="mb-3">
+              <label class="form-label">Country <span class="text-danger ms-1">*</span></label>
+              <mat-select formControlName="country" class="custom-mat-select select">
+                <mat-option value="">Select Country</mat-option>
+                @for (country of countryOptions; track country) {
+                <mat-option [value]="country">{{ country }}</mat-option>
+                }
+              </mat-select>
+              @if (form.get('country')?.hasError('required') && form.get('country')?.touched) {
+              <small class="text-danger">Country is required</small>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Additional Info Tab -->
+      <div class="tab-pane fade" id="pane-additional" role="tabpanel" aria-labelledby="tab-additional">
+        <div class="row">
+          <div class="col-lg-6">
+            <div class="mb-3">
+              <label class="form-label">Tax Number</label>
+              <input type="text" class="form-control" formControlName="taxNumber" placeholder="Enter tax number">
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="mb-3">
+              <label class="form-label">TIN Number</label>
+              <input type="text" class="form-control" formControlName="tinNumber" placeholder="Enter TIN number">
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="mb-3">
+              <label class="form-label">Pay Terms</label>
+              <mat-select formControlName="payTerms" class="custom-mat-select select">
+                <mat-option value="">Select Pay Terms</mat-option>
+                @for (term of payTermsOptions; track term) {
+                <mat-option [value]="term">{{ term }}</mat-option>
+                }
+              </mat-select>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="mb-3">
+              <label class="form-label">Recharge Amount</label>
+              <input type="number" class="form-control" formControlName="rechargeAmount" placeholder="Enter recharge amount">
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="mb-3">
+              <label class="form-label">Interest Amount</label>
+              <input type="number" class="form-control" formControlName="interestAmount" placeholder="Enter interest amount">
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="mb-3">
+              <label class="form-label">Custom Field 1</label>
+              <input type="text" class="form-control" formControlName="customField1" placeholder="Enter custom field 1">
+            </div>
+          </div>
+
+          <div class="col-lg-12">
+            <div class="mb-3">
+              <label class="form-label">Custom Field 2</label>
+              <input type="text" class="form-control" formControlName="customField2" placeholder="Enter custom field 2">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Upload Image Tab -->
+      <div class="tab-pane fade" id="pane-upload" role="tabpanel" aria-labelledby="tab-upload">
+        <div class="row">
+          <div class="col-lg-12">
+            <div class="mb-3">
+              <label class="form-label">Upload Customer Image</label>
+              <div class="upload-area border-2 border-dashed p-4 text-center rounded">
+                <input type="file" #fileInput hidden (change)="onFileSelected($event)" accept="image/*">
+                <div (click)="fileInput.click()" class="cursor-pointer">
+                  @if (!previewUrl) {
+                    <div>
+                      <i class="feather icon-upload-cloud" style="font-size: 2rem; color: #999;"></i>
+                      <p class="mt-2 text-muted">Click to upload or drag and drop</p>
+                      <small class="text-muted">PNG, JPG, GIF up to 10MB</small>
+                    </div>
+                  } @else {
+                    <img [src]="previewUrl" alt="Preview" class="img-fluid" style="max-height: 200px;">
+                    <p class="mt-2">
+                      <a href="javascript:void(0);" (click)="fileInput.click()" class="text-primary">Change Image</a>
+                    </p>
+                  }
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-footer">
+    <button type="button" class="btn btn-secondary me-2" (click)="onCancel()">Cancel</button>
+    <button type="submit" class="btn btn-primary" [disabled]="form.invalid">
+      {{ isEditMode ? 'Update Customer' : 'Create Customer' }}
+    </button>
+  </div>
+</form>

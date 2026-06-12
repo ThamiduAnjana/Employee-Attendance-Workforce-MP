@@ -1,0 +1,146 @@
+<div class="page-header">
+  <div class="add-item d-flex">
+    <div class="page-title">
+      <h4>Permissions</h4>
+      <h6>Manage permissions for role: <strong>{{ roleName }}</strong></h6>
+    </div>
+  </div>
+  <ul class="table-top-head">
+    <li>
+      <a data-bs-toggle="tooltip" data-bs-placement="top" matTooltip="Pdf" matTooltipPosition="above">
+        <img src="assets/img/icons/pdf.svg" alt="img">
+      </a>
+    </li>
+    <li>
+      <a data-bs-toggle="tooltip" data-bs-placement="top" matTooltip="Excel" matTooltipPosition="above">
+        <img src="assets/img/icons/excel.svg" alt="img">
+      </a>
+    </li>
+    <li>
+      <a (click)="loadData()" data-bs-toggle="tooltip" data-bs-placement="top" matTooltip="Refresh"
+        matTooltipPosition="above">
+        <i class="ti ti-refresh"></i>
+      </a>
+    </li>
+    <li>
+      <a (click)="toggleCollapse()" [class.active]="isCollapsed" data-bs-toggle="tooltip" data-bs-placement="top"
+        matTooltip="Collapse" matTooltipPosition="above" id="collapse-header">
+        <i class="ti ti-chevron-up"></i>
+      </a>
+    </li>
+    <li>
+      <div class="page-btn">
+        <button type="button" [routerLink]="routes.rolesPermission" class="btn btn-secondary">
+          <i class="feather icon-arrow-left me-2"></i>Back to Roles
+        </button>
+      </div>
+    </li>
+  </ul>
+</div>
+
+<!-- Loading indicator -->
+<div *ngIf="loading$ | async" class="text-center py-4">
+  <div class="spinner-border text-primary" role="status">
+    <span class="visually-hidden">Loading...</span>
+  </div>
+</div>
+
+<!-- Error message -->
+<div *ngIf="error$ | async as error" class="alert alert-danger mx-3">
+  {{ error }}
+</div>
+
+<!-- Permissions Table -->
+<div class="card table-list-card">
+  <div class="card-header d-flex align-items-center justify-content-between flex-wrap row-gap-3">
+    <div class="search-set">
+      <div class="search-input">
+        <a href="javascript:void(0);" class="btn btn-searchset">
+          <i class="feather icon-search feather-search"></i>
+        </a>
+        <div class="dataTables_filter">
+          <label>
+            <input [(ngModel)]="searchDataValue" [ngModelOptions]="{standalone: true}"
+              (ngModelChange)="searchData(searchDataValue)" type="search" class="form-control" placeholder="Search..." />
+          </label>
+        </div>
+      </div>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <span *ngIf="hasChanges" class="badge badge-warning">Unsaved changes</span>
+      <button type="button" class="btn btn-primary" (click)="saveChanges()" [disabled]="!hasChanges">
+        <i class="ti ti-check me-2"></i>Save Changes
+      </button>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table datanew" matSort (matSortChange)="sortData($event)">
+        <thead class="thead-light">
+          <tr>
+            <th mat-sort-header="module">Module</th>
+            <th class="text-center">Allow All</th>
+            <th class="text-center">Permissions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (mp of getFilteredModulePermissions(); track mp.module) {
+          <tr>
+            <td>
+              <div class="d-flex align-items-center">
+                <a href="javascript:void(0);" class="avatar avatar-md me-2">
+                  <span class="avatar-title bg-primary rounded">
+                    <i class="ti ti-folder"></i>
+                  </span>
+                </a>
+                <div>
+                  <strong class="text-capitalize">{{ mp.module }}</strong>
+                  <div class="text-muted small">{{ mp.permissions.length }} permission(s)</div>
+                </div>
+              </div>
+            </td>
+            <td class="text-center">
+              <label class="checkboxs">
+                <input type="checkbox" [checked]="mp.allowAll" (change)="toggleAllForModule(mp)">
+                <span class="checkmarks"></span>
+              </label>
+            </td>
+            <td>
+              <div class="d-flex flex-wrap gap-3">
+                @for (perm of mp.permissions; track perm.id) {
+                <div class="form-check">
+                  <label class="checkboxs">
+                    <input type="checkbox" [checked]="isPermissionSelected(mp, perm)"
+                      (change)="togglePermission(mp, perm)">
+                    <span class="checkmarks"></span>
+                  </label>
+                  <span class="ms-2 text-capitalize">{{ getActionDisplay(perm.action) }}</span>
+                </div>
+                }
+              </div>
+            </td>
+          </tr>
+          }
+          @if (getFilteredModulePermissions().length === 0) {
+          <tr>
+            <td class="text-center" colspan="3">
+              @if (modulePermissions.length === 0) {
+              No permissions available. Please sync permissions from the server.
+              } @else {
+              No matching permissions found.
+              }
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Floating Save Button (for convenience when scrolling) -->
+<div *ngIf="hasChanges" class="position-fixed bottom-0 end-0 p-4" style="z-index: 1050;">
+  <button type="button" class="btn btn-primary btn-lg shadow" (click)="saveChanges()">
+    <i class="ti ti-check me-2"></i>Save Changes
+  </button>
+</div>

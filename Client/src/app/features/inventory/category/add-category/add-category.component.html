@@ -1,0 +1,154 @@
+<div class="modal-header border-0 custom-modal-header">
+    <div class="page-title">
+        <h4>{{ isEditing ? 'Edit Category' : 'Create Category' }}</h4>
+    </div>
+    <button type="button" class="btn-close" (click)="cancel()" aria-label="Close"></button>
+</div>
+
+<div class="modal-body custom-modal-body">
+    <form [formGroup]="addCategoryForm" (ngSubmit)="onAddCategory()">
+        <!-- Row 1: Name, Short Code, Full Code -->
+        <div class="row g-2">
+            <div class="col-md-4">
+                <div class="mb-2">
+                    <label class="form-label small">Category Name <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control " formControlName="name" placeholder="Name"
+                        [class.is-invalid]="addCategoryForm.get('name')?.invalid && addCategoryForm.get('name')?.touched">
+                    @if (addCategoryForm.get('name')?.invalid && addCategoryForm.get('name')?.touched) {
+                    <div class="invalid-feedback small d-block">Required</div>
+                    }
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="mb-2">
+                    <label class="form-label small">Short Code</label>
+                    <input type="text" class="form-control " formControlName="shortCode" placeholder="e.g., CAT">
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="mb-2">
+                    <label class="form-label small">Full Code</label>
+                    <input type="text" class="form-control " formControlName="fullCode" placeholder="e.g., CAT-001">
+                </div>
+            </div>
+        </div>
+
+        <!-- Row 2: Parent Category, Invoice Count, Status -->
+        <div class="row g-2">
+            <div class="col-md-5">
+                <div class="mb-2">
+                    <label class="form-label small">Parent Category</label>
+                    <select class="form-select" formControlName="parentCategoryId">
+                        <option value="">No Parent</option>
+                        @for (parent of parentCategories; track parent.id) {
+                        <option [value]="parent.id">{{ parent.name }}</option>
+                        }
+                    </select>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="mb-2">
+                    <label class="form-label small">Invoice Count</label>
+                    <input type="number" class="form-control " formControlName="invoiceCount" placeholder="0">
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="mb-2">
+                    <label class="form-label small">Status</label>
+                    <div class="form-check form-switch mt-1">
+                        <input class="form-check-input" type="checkbox" id="add-category-status" formControlName="status">
+                        <label class="form-check-label small" for="add-category-status">
+                            <span class="badge" [class.bg-success]="addCategoryForm.get('status')?.value"
+                                [class.bg-danger]="!addCategoryForm.get('status')?.value">
+                                {{ addCategoryForm.get('status')?.value ? 'Active' : 'Inactive' }}
+                            </span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Row 3: Branches, Bot/Kot/Pot/Etc -->
+        <div class="row g-2">
+            <div class="col-md-6">
+                <div class="mb-2">
+                    <label class="form-label small">Branches <span class="text-danger">*</span></label>
+                    <mat-select class="custom-mat-select select" formControlName="branches" multiple>
+                        <mat-option value="Main">Main</mat-option>
+                        <mat-option value="North">North</mat-option>
+                        <mat-option value="South">South</mat-option>
+                        <mat-option value="East">East</mat-option>
+                        <mat-option value="West">West</mat-option>
+                    </mat-select>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="mb-2">
+                    <label class="form-label small">Bot/Kot/Pot/Etc <span class="text-danger">*</span></label>
+                    <mat-select class="custom-mat-select select" formControlName="botKotPotEtc" multiple>
+                        <mat-option value="BOT">BOT</mat-option>
+                        <mat-option value="KOT">KOT</mat-option>
+                        <mat-option value="POT">POT</mat-option>
+                        <mat-option value="COT">COT</mat-option>
+                        <mat-option value="HOT">HOT</mat-option>
+                    </mat-select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Row 4: Description, Upload Image -->
+        <div class="row g-2">
+            <div class="col-md-6">
+                <div class="mb-2">
+                    <label class="form-label small">Description</label>
+                    <textarea class="form-control " formControlName="description" rows="2"
+                        placeholder="Description"></textarea>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="mb-2">
+                    <label class="form-label small">Upload Image</label>
+                    <input type="file" class="form-control " accept="image/*" (change)="onFileSelected($event)">
+                    @if (imagePreview) {
+                    <div class="mt-2 d-flex align-items-center gap-2">
+                        <img [src]="imagePreview" alt="Preview" class="img-thumbnail" style="max-width: 100px; max-height: 100px; object-fit: contain;">
+                        <button type="button" class="btn btn-sm btn-danger" (click)="removeImage()">
+                            <i class="feather icon-trash-2 me-1"></i>Remove
+                        </button>
+                    </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Row 5: Slug, Checkboxes -->
+        <div class="row g-2">
+            <div class="col-md-6">
+                <div class="mb-2">
+                    <label class="form-label small">Slug</label>
+                    <input type="text" class="form-control " formControlName="slug" placeholder="Auto-generated" readonly>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="mb-2">
+                    <label class="form-label small d-block mb-2">Options</label>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="checkbox" id="show-main-menu" formControlName="showInMainMenu">
+                        <label class="form-check-label" for="show-main-menu">Main Menu</label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="checkbox" id="exclude-service-charge" formControlName="excludeFromServiceCharge">
+                        <label class="form-check-label" for="exclude-service-charge">Exclude Charge</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-footer gap-2 mt-3">
+            <button type="button" class="btn btn-secondary" (click)="cancel()">Cancel</button>
+            <button type="submit" class="btn btn-primary" [disabled]="addCategoryForm.invalid">
+                <i class="feather" [class.icon-plus]="!isEditing" [class.icon-edit]="isEditing" [class.me-1]="true"></i>{{ isEditing ? 'Update Category' : 'Add Category' }}
+            </button>
+        </div>
+    </form>
+</div>

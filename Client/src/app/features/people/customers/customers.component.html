@@ -1,0 +1,271 @@
+<div class="page-header">
+  <div class="add-item d-flex">
+    <div class="page-title">
+      <h4>Customer List</h4>
+      <h6>Manage your warehouse</h6>
+    </div>
+  </div>
+  <ul class="table-top-head">
+    <li>
+      <a data-bs-toggle="tooltip" data-bs-placement="top" title="Pdf"><img src="assets/img/icons/pdf.svg" alt="img"></a>
+    </li>
+    <li>
+      <a data-bs-toggle="tooltip" data-bs-placement="top" title="Excel"><img src="assets/img/icons/excel.svg"
+          alt="img"></a>
+    </li>
+    <li>
+      <a data-bs-toggle="tooltip" data-bs-placement="top" title="Refresh"><i class="ti ti-refresh"></i></a>
+    </li>
+    <li>
+      <a (click)="toggleCollapse()" [class.active]="isCollapsed" data-bs-toggle="tooltip" data-bs-placement="top"
+        title="Collapse" id="collapse-header" matTooltip="Collapse"> @if (!isCollapsed) {
+        <i class="ti ti-chevron-up"></i>
+        }
+        @if (isCollapsed) {
+        <i class="ti ti-chevron-up"></i>
+        }</a>
+    </li>
+  </ul>
+  <div class="page-btn">
+    <a class="btn btn-primary" (click)="addCustomer()"><i class="ti ti-circle-plus me-2"></i>Add Customer</a>
+  </div>
+</div>
+<!-- /product list -->
+<div class="card table-list-card">
+  <div class="card-header d-flex align-items-center justify-content-between flex-wrap row-gap-3">
+    <div class="search-set">
+      <div class="search-input">
+        <a href="javascript:void(0);" class="btn btn-searchset"><i class="feather icon-search feather-search"></i></a>
+        <div class="dataTables_filter">
+          <label>
+            <input [(ngModel)]="searchDataValue" [ngModelOptions]="{standalone: true}"
+              (ngModelChange)="searchData(searchDataValue)" type="search" class="form-control" placeholder="Search" />
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="d-flex table-dropdown my-xl-auto right-content align-items-center flex-wrap row-gap-3">
+      <div class="dropdown me-2">
+        <a href="javascript:void(0);" class="dropdown-toggle btn btn-white btn-md d-inline-flex align-items-center"
+          data-bs-toggle="dropdown">
+          Branch
+        </a>
+        <ul class="dropdown-menu dropdown-menu-end p-3">
+          <li><a href="javascript:void(0);" class="dropdown-item rounded-1">Brach 1</a></li>
+          <li><a href="javascript:void(0);" class="dropdown-item rounded-1">Branch 2</a></li>
+        </ul>
+      </div>
+      <div class="dropdown me-2">
+        <a href="javascript:void(0);" class="dropdown-toggle btn btn-white btn-md d-inline-flex align-items-center"
+          data-bs-toggle="dropdown">
+          Group {{ selectedGroup ? '(' + selectedGroup + ')' : '' }}
+        </a>
+        <ul class="dropdown-menu dropdown-menu-end p-3">
+          <li><a href="javascript:void(0);" class="dropdown-item rounded-1" (click)="setFilter('group', '')">All</a>
+          </li>
+          @for (group of groupOptions; track group) {
+          <li><a href="javascript:void(0);" class="dropdown-item rounded-1" (click)="setFilter('group', group)">{{ group
+              }}</a></li>
+          }
+        </ul>
+      </div>
+
+      <div class="dropdown me-2">
+        <a href="javascript:void(0);" class="dropdown-toggle btn btn-white btn-md d-inline-flex align-items-center"
+          data-bs-toggle="dropdown">
+          Pay Terms {{ selectedPayTerms ? '(' + selectedPayTerms + ')' : '' }}
+        </a>
+        <ul class="dropdown-menu dropdown-menu-end p-3">
+          <li><a href="javascript:void(0);" class="dropdown-item rounded-1" (click)="setFilter('payTerms', '')">All</a>
+          </li>
+          @for (term of payTermsOptions; track term) {
+          <li><a href="javascript:void(0);" class="dropdown-item rounded-1" (click)="setFilter('payTerms', term)">{{
+              term }}</a></li>
+          }
+        </ul>
+      </div>
+
+      <div class="dropdown me-2">
+        <a href="javascript:void(0);" class="dropdown-toggle btn btn-white btn-md d-inline-flex align-items-center"
+          data-bs-toggle="dropdown">
+          Balance
+        </a>
+        <ul class="dropdown-menu dropdown-menu-end p-3">
+          <li><a href="javascript:void(0);" class="dropdown-item rounded-1">Debit</a></li>
+          <li><a href="javascript:void(0);" class="dropdown-item rounded-1">Credit</a></li>
+        </ul>
+      </div>
+
+      <div class="dropdown me-2">
+        <a href="javascript:void(0);" class="dropdown-toggle btn btn-white btn-md d-inline-flex align-items-center"
+          data-bs-toggle="dropdown">
+          Sort By : Last 7 Days
+        </a>
+        <ul class="dropdown-menu  dropdown-menu-end p-3">
+          <li><a href="javascript:void(0);" class="dropdown-item rounded-1">Recently Added</a></li>
+          <li><a href="javascript:void(0);" class="dropdown-item rounded-1">Ascending</a></li>
+          <li><a href="javascript:void(0);" class="dropdown-item rounded-1">Desending</a></li>
+          <li><a href="javascript:void(0);" class="dropdown-item rounded-1">Last Month</a></li>
+          <li><a href="javascript:void(0);" class="dropdown-item rounded-1">Last 7 Days</a></li>
+        </ul>
+      </div>
+
+      <div class="dropdown me-2">
+        <a href="javascript:void(0);" class="dropdown-toggle btn btn-white btn-md d-inline-flex align-items-center"
+          data-bs-toggle="dropdown">
+          <i class="ti ti-columns-3 me-2"></i>Columns
+        </a>
+        <ul class="dropdown-menu dropdown-menu-end p-3" style="min-width: 250px;">
+          @for (col of columnOptions; track col.key) {
+          <li class="mb-2">
+            <label class="d-flex align-items-center cursor-pointer">
+              <input type="checkbox" [checked]="isColumnVisible(col.key)" (change)="toggleColumn(col.key)" class="me-2">
+              <span>{{ col.label }}</span>
+            </label>
+          </li>
+          }
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table  datanew" (matSortChange)="sortData($event)" matSort matSortActive="Sno"
+        matSortDirection="asc" matSortDisableClear>
+        <thead class="thead-light">
+          <tr>
+            <th class="no-sort">
+              <label class="checkboxs" (click)="selectAll(initChecked)">
+                <input type="checkbox" id="select-all" [(ngModel)]="initChecked" />
+                <span class="checkmarks"></span>
+              </label>
+            </th>
+            <th mat-sort-header="code">Code</th>
+            <th mat-sort-header="firstName">Name</th>
+            @if (isColumnVisible('businessName')) {
+            <th mat-sort-header="businessName">Business</th>
+            }
+            @if (isColumnVisible('mobileNumber')) {
+            <th mat-sort-header="mobileNumber">Mobile</th>
+            }
+            @if (isColumnVisible('customerGroup')) {
+            <th mat-sort-header="customerGroup">Group</th>
+            }
+            @if (isColumnVisible('lastInvDate')) {
+            <th mat-sort-header="lastInvDate">Last Inv Date</th>
+            }
+            @if (isColumnVisible('payTerms')) {
+            <th mat-sort-header="payTerms">Pay Terms</th>
+            }
+            @if (isColumnVisible('balance')) {
+            <th mat-sort-header="balance">Balance</th>
+            }
+            @if (isColumnVisible('saving')) {
+            <th mat-sort-header="saving">Saving</th>
+            }
+            @if (isColumnVisible('loyaltyPoints')) {
+            <th mat-sort-header="loyaltyPoints">Loyalty Point</th>
+            }
+            @if (isColumnVisible('rechargeAmount')) {
+            <th mat-sort-header="rechargeAmount">Recharge</th>
+            }
+            @if (isColumnVisible('email')) {
+            <th mat-sort-header="email">Email</th>
+            }
+            @if (isColumnVisible('status')) {
+            <th mat-sort-header="status">Status</th>
+            }
+            <th class="no-sort"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (data of tableData; track data.id; let i = $index) {
+          <tr>
+            <td>
+              <label class="checkboxs">
+                <input type="checkbox" [(ngModel)]="data.isSelected" />
+                <span class="checkmarks"></span>
+              </label>
+            </td>
+            <td>{{data.code || '-'}}</td>
+            <td>
+              <div class="d-flex align-items-center">
+                <a href="javascript:void(0);" class="avatar avatar-md me-2" (click)="viewCustomer(data)">
+                  <img [src]="data.avatar || 'assets/img/users/user-01.jpg'" alt="customer">
+                </a>
+                <a href="javascript:void(0);" (click)="viewCustomer(data)">{{getFullName(data)}}</a>
+              </div>
+            </td>
+
+
+            @if (isColumnVisible('businessName')) {
+            <td>{{data.businessName || '-'}}</td>
+            }
+            @if (isColumnVisible('mobileNumber')) {
+            <td>{{data.mobileNumber || '-'}}</td>
+            }
+            @if (isColumnVisible('customerGroup')) {
+            <td>
+              <span class="badge bg-light-primary">{{data.customerGroup || '-'}}</span>
+            </td>
+            }
+            @if (isColumnVisible('lastInvDate')) {
+            <td>{{data.lastInvDate || '-'}}</td>
+            }
+            @if (isColumnVisible('payTerms')) {
+            <td>{{data.payTerms || '-'}}</td>
+            }
+            @if (isColumnVisible('balance')) {
+            <td>{{data.balance ? ('$' + data.balance.toLocaleString()) : '-'}}</td>
+            }
+            @if (isColumnVisible('saving')) {
+            <td>{{data.saving ? ('$' + data.saving.toLocaleString()) : '-'}}</td>
+            }
+            @if (isColumnVisible('loyaltyPoints')) {
+            <td>{{data.loyaltyPoints || '-'}}</td>
+            }
+            @if (isColumnVisible('rechargeAmount')) {
+            <td>{{data.rechargeAmount ? ('$' + data.rechargeAmount.toLocaleString()) : '-'}}</td>
+            }
+            @if (isColumnVisible('email')) {
+            <td>{{data.email || '-'}}</td>
+            }
+            @if (isColumnVisible('status')) {
+            <td>
+              <span class="d-inline-flex align-items-center p-1 pe-2 rounded-1 text-white fs-10"
+                [class.bg-success]="data.status === 'active'" [class.bg-danger]="data.status === 'inactive'">
+                <i class="ti ti-point-filled me-1 fs-11"></i>{{data.status}}
+              </span>
+            </td>
+            }
+            <td class="d-flex">
+              <div class="edit-delete-action d-flex align-items-center">
+                <a class="me-2 p-2 d-flex align-items-center border rounded" href="javascript:void(0);">
+                  <i data-feather="eye" class="feather icon-eye"></i>
+                </a>
+                <a class="me-2 p-2 d-flex align-items-center border rounded" href="javascript:void(0);"
+                  (click)="onEditCustomer(data)">
+                  <i data-feather="edit" class="feather icon-edit"></i>
+                </a>
+                <a class="p-2 d-flex align-items-center border rounded" href="javascript:void(0);"
+                  (click)="onDeleteCustomer(data)">
+                  <i data-feather="trash-2" class="feather icon-trash-2"></i>
+                </a>
+              </div>
+            </td>
+          </tr>
+          }
+          @if(tableData.length === 0){
+          <tr>
+            <td class="text-center" colspan="8">No Matching Data Found</td>
+          </tr>
+          }
+        </tbody>
+      </table>
+
+    </div>
+    <app-custom-pagination></app-custom-pagination>
+  </div>
+</div>
+<!-- /product list -->
