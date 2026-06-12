@@ -1,0 +1,72 @@
+<div class="modal-header border-0 custom-modal-header">
+    <div class="page-title">
+        <h4>{{ isEditing ? 'Edit Warranty' : 'Add Warranty' }}</h4>
+    </div>
+    <button type="button" class="btn-close" (click)="cancel()" aria-label="Close"></button>
+</div>
+
+<div class="modal-body custom-modal-body">
+    <form [formGroup]="addWarrantyForm" (ngSubmit)="onAddWarranty()">
+        <div class="row g-2">
+            <div class="col-md-6">
+                <div class="mb-2">
+                    <label class="form-label small">Warranty Name <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control " formControlName="name" placeholder="e.g., Standard Warranty"
+                        [class.is-invalid]="addWarrantyForm.get('name')?.invalid && addWarrantyForm.get('name')?.touched">
+                    @if (addWarrantyForm.get('name')?.invalid && addWarrantyForm.get('name')?.touched) {
+                    <div class="invalid-feedback small d-block">Warranty name is required</div>
+                    }
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="mb-2">
+                    <label class="form-label small">Duration <span class="text-danger">*</span></label>
+                    <input type="number" class="form-control " formControlName="duration" placeholder="e.g., 12"
+                        [class.is-invalid]="addWarrantyForm.get('duration')?.invalid && addWarrantyForm.get('duration')?.touched">
+                    @if (addWarrantyForm.get('duration')?.invalid && addWarrantyForm.get('duration')?.touched) {
+                    <div class="invalid-feedback small d-block">Duration is required and must be greater than 0</div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-2">
+            <div class="col-md-6">
+                <div class="mb-2">
+                    <label class="form-label small">Duration Unit <span class="text-danger">*</span></label>
+                    <select class="form-select form-select-sm" formControlName="durationUnit">
+                        <option value="Month">Month</option>
+                        <option value="Year">Year</option>
+                    </select>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="mb-2">
+                    <label class="form-label small">Status</label>
+                    <div class="form-check form-switch mt-1">
+                        <input class="form-check-input" type="checkbox" id="warranty-status" formControlName="status">
+                        <label class="form-check-label small" for="warranty-status">
+                            <span class="badge" [class.bg-success]="addWarrantyForm.get('status')?.value"
+                                [class.bg-danger]="!addWarrantyForm.get('status')?.value">
+                                {{ addWarrantyForm.get('status')?.value ? 'Active' : 'Inactive' }}
+                            </span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mb-2">
+            <label class="form-label small">Description</label>
+            <textarea class="form-control " formControlName="description" rows="2"
+                placeholder="Enter warranty description"></textarea>
+        </div>
+
+        <div class="modal-footer gap-2 mt-3">
+            <button type="button" class="btn btn-secondary" (click)="cancel()">Cancel</button>
+            <button type="submit" class="btn btn-primary" [disabled]="addWarrantyForm.invalid">
+                <i class="feather" [class.icon-plus]="!isEditing" [class.icon-edit]="isEditing" [class.me-1]="true"></i>{{ isEditing ? 'Update Warranty' : 'Add Warranty' }}
+            </button>
+        </div>
+    </form>
+</div>

@@ -1,0 +1,336 @@
+<div class="stock-manager">
+  <!-- Header -->
+  <div class="page-header">
+    <div class="add-item d-flex">
+      <div class="page-title">
+        <h4>Product Stock Manager</h4>
+        <h6>Stock Ajestment, Transfer</h6>
+      </div>
+    </div>
+    <ul class="table-top-head">
+      <li>
+        <a data-bs-toggle="tooltip" data-bs-placement="top" matTooltip="Refresh" matTooltipPosition="above"><i
+            class="ti ti-refresh"></i></a>
+      </li>
+      <li>
+        <a (click)="toggleCollapse()" [class.active]="isCollapsed" data-bs-toggle="tooltip" data-bs-placement="top"
+          title="Collapse" id="collapse-header" matTooltip="Collapse">
+          @if (!isCollapsed) { <i class="ti ti-chevron-up"></i> }
+          @if (isCollapsed) { <i class="ti ti-chevron-up"></i> }
+        </a>
+      </li>
+      <li>
+        <div class="page-btn mt-0">
+          <a [routerLink]="routes.productList" class="btn btn-secondary w-100">
+            <i class="feather icon-arrow-left me-2"></i>Back to Product List
+          </a>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-4 col-md-4 col-lg-4">
+          <label class="form-label">Search by Name / SKU / Barcode</label>
+          <input type="text" class="form-control" [(ngModel)]="searchText" placeholder="Type to search..."
+            aria-label="Product search" />
+        </div>
+        <div class="col-8 col-md-8 col-lg-8">
+          @if (selectedProduct) {
+          <div class="mt-4 p-3 bg-light rounded small">
+            <div class="row g-2">
+              <div class="col-6 col-md-3"><strong>Product Name</strong>: {{ selectedProduct.name }}</div>
+              <div class="col-6 col-md-3"><strong>SKU</strong>: {{ selectedProduct.sku }}</div>
+              <div class="col-6 col-md-3"><strong>Category</strong>: {{ selectedProduct.category }}</div>
+              <div class="col-6 col-md-3"><strong>Base UOM</strong>: {{ selectedProduct.baseUom }}</div>
+            </div>
+          </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stock Summary Cards -->
+  <div class="row g-3 mb-3">
+    <div class="col-md-3">
+      <div class="card border-0 bg-light">
+        <div class="card-body">
+          <h6 class="card-title text-muted mb-2">Total Available</h6>
+          <h4 class="text-success mb-0">{{ totalAvailableQty }}</h4>
+          <small class="text-muted">Units in stock</small>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-0 bg-light">
+        <div class="card-body">
+          <h6 class="card-title text-muted mb-2">Reserved</h6>
+          <h4 class="text-warning mb-0">{{ totalReservedQty }}</h4>
+          <small class="text-muted">Units reserved</small>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-0 bg-light">
+        <div class="card-body">
+          <h6 class="card-title text-muted mb-2">Damaged</h6>
+          <h4 class="text-danger mb-0">{{ totalDamagedQty }}</h4>
+          <small class="text-muted">Units damaged</small>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-0 bg-light">
+        <div class="card-body">
+          <h6 class="card-title text-muted mb-2">Total Batches</h6>
+          <h4 class="text-primary mb-0">{{ batches.length }}</h4>
+          <small class="text-muted">Active batches</small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Batch Stock Table -->
+  <div class="card mb-3">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <h6 class="mb-0">Batch & Lot Management</h6>
+      <div class="btn-group btn-group-sm" role="group">
+        <button type="button" class="btn btn-outline-primary" (click)="bulkAdjustment()"
+          [disabled]="selectedBatches.length === 0" title="Adjust selected batches">
+          <i class="fa fa-plus-circle me-1"></i>Bulk Adjust
+        </button>
+        <button type="button" class="btn btn-outline-info" (click)="bulkTransfer()"
+          [disabled]="selectedBatches.length === 0" title="Transfer selected batches">
+          <i class="fa fa-exchange me-1"></i>Bulk Transfer
+        </button>
+      </div>
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive batch-table-wrapper">
+        <table class="table table-bordered table-hover batch-table mb-0">
+          <thead class="table-light batch-thead">
+            <tr>
+              <th class="text-center" style="width: 2.5rem;">
+                <input #selectAllCheckbox type="checkbox" [checked]="allBatchesSelected"
+                  (change)="toggleSelectAll(selectAllCheckbox.checked)" title="Select all" />
+              </th>
+              <th>Batch No</th>
+              <th>Lot No</th>
+              <th>Available</th>
+              <th>Reserved</th>
+              <th>Damaged</th>
+              <th>Expiry Date</th>
+              <th>Mfg Date</th>
+              <th>Location</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (batch of batches; track batch.id) {
+            <tr [class.table-danger]="isExpired(batch.expiryDate)" [class.batch-row-zebra]="true">
+              <td class="text-center">
+                <input type="checkbox" [(ngModel)]="batch.isSelected" (click)="$event.stopPropagation()"
+                  [attr.aria-label]="'Select ' + batch.batchNo" />
+              </td>
+              <td><strong>{{ batch.batchNo }}</strong></td>
+              <td>{{ batch.lotNo }}</td>
+              <td class="text-center">
+                <span class="badge bg-success">{{ batch.qtyAvailable }}</span>
+              </td>
+              <td class="text-center">
+                <span class="badge bg-warning text-dark">{{ batch.qtyReserved }}</span>
+              </td>
+              <td class="text-center">
+                <span class="badge bg-danger">{{ batch.qtyDamaged }}</span>
+              </td>
+              <td>
+                <small>{{ batch.expiryDate }}</small>
+                <br />
+                <span [ngClass]="getExpiryClass(batch.expiryDate)">{{ getExpiryStatus(batch.expiryDate) }}</span>
+              </td>
+              <td><small>{{ batch.manufacturingDate }}</small></td>
+              <td><small>{{ batch.location }}</small></td>
+              <td class="text-center">
+                <div class="btn-group btn-group-sm" role="group">
+                  <button type="button" class="btn btn-outline-primary btn-sm" (click)="openAdjustmentModal(batch)"
+                    title="Adjust quantity">
+                    <i class="fa fa-edit"></i>
+                  </button>
+                  <button type="button" class="btn btn-outline-info btn-sm" (click)="openTransferModal(batch)"
+                    title="Transfer to another location">
+                    <i class="fa fa-exchange"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stock Location Summary -->
+  <div class="card">
+    <div class="card-header">
+      <h6 class="mb-0">Stock by Location</h6>
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-sm table-hover mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Location Name</th>
+              <th>Type</th>
+              <th class="text-end">Current Qty</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (location of locations; track location.id) {
+            <tr>
+              <td>
+                <strong>{{ location.name }}</strong>
+              </td>
+              <td>
+                <span class="badge" [ngClass]="location.type === 'branch' ? 'bg-primary' : 'bg-secondary'">
+                  {{ location.type | titlecase }}
+                </span>
+              </td>
+              <td class="text-end">
+                <span class="badge bg-info">{{ location.currentQty }}</span>
+              </td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Adjustment Modal -->
+@if (adjustmentModalOpen && adjustmentBatch) {
+<div class="modal d-block" tabindex="-1" role="dialog" aria-labelledby="adjustmentModalTitle" aria-modal="true">
+  <div class="modal-backdrop show" (click)="closeAdjustmentModal()"></div>
+  <div class="modal-dialog modal-dialog-centered" role="document" (click)="$event.stopPropagation()">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="adjustmentModalTitle">Stock Adjustment</h5>
+        <button type="button" class="btn-close" (click)="closeAdjustmentModal()" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label"><strong>Batch No</strong></label>
+          <input type="text" class="form-control" [value]="adjustmentBatch.batchNo" disabled />
+        </div>
+        <div class="mb-3">
+          <label class="form-label"><strong>Current Available Qty</strong></label>
+          <input type="text" class="form-control" [value]="adjustmentBatch.qtyAvailable" disabled />
+        </div>
+        <div class="mb-3">
+          <label class="form-label"><strong>Adjustment Type</strong></label>
+          <select class="form-select" [(ngModel)]="adjustmentType">
+            <option value="add">Add Stock</option>
+            <option value="reduce">Reduce Stock</option>
+            <option value="damage">Mark as Damaged</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label"><strong>Quantity</strong> <span class="text-danger">*</span></label>
+          <input type="number" class="form-control" [(ngModel)]="adjustmentQty" min="0" placeholder="Enter quantity"
+            [class.is-invalid]="adjustmentFormTouched && adjustmentQty <= 0" />
+          @if (adjustmentFormTouched && adjustmentQty <= 0) { <div class="invalid-feedback d-block">Quantity is required
+        </div>
+        }
+      </div>
+      <div class="mb-3">
+        <label class="form-label"><strong>Reason</strong> <span class="text-danger">*</span></label>
+        <textarea class="form-control" [(ngModel)]="adjustmentReason" rows="3" placeholder="Enter reason for adjustment"
+          [class.is-invalid]="adjustmentFormTouched && !adjustmentReason.trim()"></textarea>
+        @if (adjustmentFormTouched && !adjustmentReason.trim()) {
+        <div class="invalid-feedback d-block">Reason is required</div>
+        }
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" (click)="closeAdjustmentModal()">Cancel</button>
+      <button type="button" class="btn btn-primary" (click)="saveAdjustment()">Save Adjustment</button>
+    </div>
+  </div>
+</div>
+</div>
+}
+
+<!-- Transfer Modal -->
+@if (transferModalOpen && transferBatch) {
+<div class="modal d-block" tabindex="-1" role="dialog" aria-labelledby="transferModalTitle" aria-modal="true">
+  <div class="modal-backdrop show" (click)="closeTransferModal()"></div>
+  <div class="modal-dialog modal-dialog-centered" role="document" (click)="$event.stopPropagation()">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="transferModalTitle">Transfer Stock</h5>
+        <button type="button" class="btn-close" (click)="closeTransferModal()" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label"><strong>Batch No</strong></label>
+          <input type="text" class="form-control" [value]="transferBatch.batchNo" disabled />
+        </div>
+        <div class="mb-3">
+          <label class="form-label"><strong>Available Qty</strong></label>
+          <input type="text" class="form-control" [value]="transferBatch.qtyAvailable" disabled />
+        </div>
+        <div class="mb-3">
+          <label class="form-label"><strong>Transfer From</strong> <span class="text-danger">*</span></label>
+          <select class="form-select" [(ngModel)]="transferFromLocation"
+            [class.is-invalid]="transferFormTouched && !transferFromLocation">
+            <option [ngValue]="null">-- Select Source Location --</option>
+            @for (loc of locations; track loc.id) {
+            <option [ngValue]="loc">{{ loc.name }} ({{ loc.type | titlecase }})</option>
+            }
+          </select>
+          @if (transferFormTouched && !transferFromLocation) {
+          <div class="invalid-feedback d-block">Source location is required</div>
+          }
+        </div>
+        <div class="mb-3">
+          <label class="form-label"><strong>Transfer To</strong> <span class="text-danger">*</span></label>
+          <select class="form-select" [(ngModel)]="transferToLocation"
+            [class.is-invalid]="transferFormTouched && !transferToLocation">
+            <option [ngValue]="null">-- Select Destination Location --</option>
+            @for (loc of locations; track loc.id) {
+            <option [ngValue]="loc">{{ loc.name }} ({{ loc.type | titlecase }})</option>
+            }
+          </select>
+          @if (transferFormTouched && !transferToLocation) {
+          <div class="invalid-feedback d-block">Destination location is required</div>
+          }
+        </div>
+        <div class="mb-3">
+          <label class="form-label"><strong>Quantity to Transfer</strong> <span class="text-danger">*</span></label>
+          <input type="number" class="form-control" [(ngModel)]="transferQty" min="0" placeholder="Enter quantity"
+            [class.is-invalid]="transferFormTouched && transferQty <= 0" />
+          @if (transferFormTouched && transferQty <= 0) { <div class="invalid-feedback d-block">Quantity is required
+        </div>
+        }
+      </div>
+      <div class="mb-3">
+        <label class="form-label"><strong>Reason</strong> <span class="text-danger">*</span></label>
+        <textarea class="form-control" [(ngModel)]="transferReason" rows="3" placeholder="Enter reason for transfer"
+          [class.is-invalid]="transferFormTouched && !transferReason.trim()"></textarea>
+        @if (transferFormTouched && !transferReason.trim()) {
+        <div class="invalid-feedback d-block">Reason is required</div>
+        }
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" (click)="closeTransferModal()">Cancel</button>
+      <button type="button" class="btn btn-primary" (click)="saveTransfer()">Save Transfer</button>
+    </div>
+  </div>
+</div>
+</div>
+}

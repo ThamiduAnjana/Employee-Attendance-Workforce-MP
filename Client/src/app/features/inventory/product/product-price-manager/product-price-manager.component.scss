@@ -1,0 +1,119 @@
+.product-price-manager {
+  .batch-table-wrapper {
+    max-height: 60vh;
+    overflow-y: auto;
+  }
+
+  .batch-thead {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    th {
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+  }
+
+  .batch-table tbody tr.batch-row-zebra:nth-of-type(even) {
+    background-color: rgba(0, 0, 0, 0.02);
+  }
+
+  .batch-table .table-danger {
+    background-color: rgba(var(--bs-danger-rgb), 0.08);
+  }
+
+  .batch-table input.form-control-sm {
+    min-width: 4.5rem;
+  }
+
+  .batch-price-groups-cell {
+    min-width: 320px;
+    vertical-align: top;
+  }
+
+  // Price Groups (same pattern as purchase-add)
+  .grn-field-section.grn-collapsible {
+    margin: 0;
+  }
+
+  .grn-section-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--bs-body-color);
+    margin-bottom: 0.5rem;
+
+    i:first-child {
+      font-size: 1rem;
+    }
+  }
+
+  .grn-collapse-trigger {
+    cursor: pointer;
+    user-select: none;
+
+    &:hover {
+      color: var(--bs-primary, #0d6efd);
+    }
+
+    .ti-chevron-down {
+      transition: transform 0.2s ease;
+
+      &.rotated {
+        transform: rotate(-90deg);
+      }
+    }
+  }
+
+  .grn-price-groups-section {
+    padding: 0.75rem;
+    background: var(--bs-light, #f8f9fa);
+    border-radius: 0.375rem;
+  }
+
+  .grn-price-groups-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 0.75rem;
+    flex: 1;
+    min-width: 200px;
+  }
+
+  .grn-price-group-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+}
+
+// Nested modals (Edit Batch / Confirm) must sit above the parent modal
+.price-manager-inner-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1070;
+  width: 100%;
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  outline: 0;
+
+  .modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1065;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-dialog {
+    position: relative;
+    z-index: 1075;
+    margin: 1.75rem auto;
+    pointer-events: auto;
+  }
+}

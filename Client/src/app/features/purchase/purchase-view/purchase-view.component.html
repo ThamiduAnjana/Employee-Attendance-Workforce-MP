@@ -1,0 +1,478 @@
+<div class="page-header">
+  <div class="add-item d-flex">
+    <div class="page-title">
+      <h4>GRN – Purchase Details</h4>
+      <h6>View all information for {{ grnNo }}</h6>
+    </div>
+  </div>
+  <ul class="table-top-head">
+    <li>
+      <div class="page-btn mt-0">
+        <a [routerLink]="routes.purchaseList" class="btn btn-secondary w-100">
+          <i class="feather icon-arrow-left me-2"></i>Back to Purchase List
+        </a>
+      </div>
+    </li>
+    <li>
+      <button type="button" class="btn btn-outline-secondary">
+        <i class="ti ti-file-export me-1"></i>Print / Export PDF
+      </button>
+    </li>
+  </ul>
+</div>
+
+<div class="purchase-view">
+  <ul class="nav nav-tabs purchase-view-tabs mb-4" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button class="nav-link active" id="tab-grn-details" data-bs-toggle="tab" data-bs-target="#pane-grn-details"
+        type="button" role="tab" aria-controls="pane-grn-details" aria-selected="true">
+        <i class="ti ti-file-invoice me-2"></i>GRN Details
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="tab-payment-history" data-bs-toggle="tab" data-bs-target="#pane-payment-history"
+        type="button" role="tab" aria-controls="pane-payment-history" aria-selected="false">
+        <i class="ti ti-credit-card me-2"></i>Payment History
+        @if (paymentHistory.length > 0) {
+        <span class="badge bg-primary ms-1">{{ paymentHistory.length }}</span>
+        }
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="tab-return-data" data-bs-toggle="tab" data-bs-target="#pane-return-data"
+        type="button" role="tab" aria-controls="pane-return-data" aria-selected="false">
+        <i class="ti ti-arrow-back-up me-2"></i>Return Data
+        @if (returnData.length > 0) {
+        <span class="badge bg-warning text-dark ms-1">{{ returnData.length }}</span>
+        }
+      </button>
+    </li>
+  </ul>
+
+  <div class="tab-content" id="purchaseViewTabContent">
+    <!-- Tab 1: GRN Details -->
+    <div class="tab-pane fade show active" id="pane-grn-details" role="tabpanel" aria-labelledby="tab-grn-details">
+  <!-- GRN Metadata -->
+  <div class="card mb-4 purchase-view-card">
+    <div class="card-header">
+      <h5 class="card-title mb-0"><i class="ti ti-file-invoice me-2"></i>GRN Metadata</h5>
+      <span class="badge purchase-status-badge" [class]="'status-' + grnStatus.toLowerCase()">{{ grnStatus }}</span>
+    </div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-2 col-6">
+          <label class="form-label text-muted">GRN Number</label>
+          <p class="mb-0 fw-medium">{{ grnNo }}</p>
+        </div>
+        <div class="col-md-2 col-6">
+          <label class="form-label text-muted">GRN Date &amp; Time</label>
+          <p class="mb-0 fw-medium">{{ grnDateTime }}</p>
+        </div>
+        <div class="col-md-2 col-6">
+          <label class="form-label text-muted">PO Reference</label>
+          <p class="mb-0 fw-medium">{{ poReferences.length ? poReferences.join(', ') : '—' }}</p>
+        </div>
+        <div class="col-md-2 col-6">
+          <label class="form-label text-muted">Supplier Invoice No</label>
+          <p class="mb-0 fw-medium">{{ supplierInvoiceNo || '—' }}</p>
+        </div>
+        <div class="col-md-2 col-6">
+          <label class="form-label text-muted">Supplier Invoice Date</label>
+          <p class="mb-0 fw-medium">{{ supplierInvoiceDate || '—' }}</p>
+        </div>
+        <div class="col-md-2 col-6">
+          <label class="form-label text-muted">Branch</label>
+          <p class="mb-0 fw-medium">{{ branchName || '—' }}</p>
+        </div>
+        <div class="col-md-2 col-6">
+          <label class="form-label text-muted">Warehouse</label>
+          <p class="mb-0 fw-medium">{{ warehouseNames.length ? warehouseNames.join(', ') : '—' }}</p>
+        </div>
+        <div class="col-md-3 col-6">
+          <label class="form-label text-muted">Received By</label>
+          <p class="mb-0 fw-medium">{{ receivedBy }}</p>
+        </div>
+        @if (remarks) {
+        <div class="col-12">
+          <label class="form-label text-muted">Remarks / Notes</label>
+          <p class="mb-0">{{ remarks }}</p>
+        </div>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Supplier Information -->
+  <div class="card mb-4 purchase-view-card">
+    <div class="card-header">
+      <h5 class="card-title mb-0"><i class="ti ti-building-store me-2"></i>Supplier Information</h5>
+    </div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-3 col-6">
+          <label class="form-label text-muted">Supplier Name</label>
+          <p class="mb-0 fw-medium">{{ supplierName }}</p>
+        </div>
+        <div class="col-md-2 col-6">
+          <label class="form-label text-muted">Supplier Code</label>
+          <p class="mb-0 fw-medium">{{ supplierCode || '—' }}</p>
+        </div>
+        <div class="col-md-2 col-6">
+          <label class="form-label text-muted">Contact Number</label>
+          <p class="mb-0 fw-medium">{{ supplierContact || '—' }}</p>
+        </div>
+        <div class="col-md-2 col-6">
+          <label class="form-label text-muted">Payment Terms</label>
+          <p class="mb-0 fw-medium">{{ paymentTerms }}{{ paymentTerms === 'Days' ? ' (' + paymentTermsDays + ' days)' : '' }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pricing Strategy -->
+  <div class="card mb-4 purchase-view-card">
+    <div class="card-header">
+      <h5 class="card-title mb-0"><i class="ti ti-currency-dollar me-2"></i>Pricing Strategy</h5>
+    </div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-4">
+          <label class="form-label text-muted">Strategy</label>
+          <p class="mb-0 fw-medium">{{ pricingStrategyName }}</p>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label text-muted">Mode</label>
+          <p class="mb-0 fw-medium">{{ grnPricingMode }}</p>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label text-muted">Formula</label>
+          <p class="mb-0 text-muted small">{{ formulaDescription }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Product Entry -->
+  <div class="card mb-4 purchase-view-card grn-product-entry-card">
+    <div class="card-header grn-product-entry-header">
+      <h5 class="card-title mb-0"><i class="ti ti-package-import me-2"></i>Product Entry</h5>
+      <span class="badge grn-line-count">{{ grnLines.length }} item{{ grnLines.length !== 1 ? 's' : '' }}</span>
+    </div>
+    <div class="card-body">
+      @for (line of grnLines; track $index) {
+      <div class="grn-product-line purchase-view-line">
+        <div class="grn-line-header">
+          <div class="grn-line-number">{{ $index + 1 }}</div>
+          <div class="grn-product-search-section">
+            <h6 class="mb-1 fw-semibold">{{ line.productName || '—' }}</h6>
+            <div class="d-flex gap-2 flex-wrap">
+              @if (line.productCode) {
+              <span class="grn-info-badge"><strong>Code:</strong> {{ line.productCode }}</span>
+              }
+              @if (line.sku) {
+              <span class="grn-info-badge"><strong>SKU:</strong> {{ line.sku }}</span>
+              }
+              <span class="grn-info-badge">{{ line.productType }} · {{ line.industryType }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Basic Info & Quantity -->
+        <div class="grn-field-section">
+          <div class="grn-section-label"><i class="ti ti-info-circle"></i> Basic Information &amp; Quantity</div>
+          <div class="purchase-view-grid">
+            <div class="view-field"><span class="label">Warehouse</span><span class="value">{{ line.warehouseName || '—' }}</span></div>
+            <div class="view-field"><span class="label">Rack / Shelf / Bin</span><span class="value">{{ line.rack || '—' }}</span></div>
+            <div class="view-field"><span class="label">Zone</span><span class="value">{{ line.zone }}</span></div>
+            <div class="view-field"><span class="label">Qty Ordered</span><span class="value">{{ line.qtyOrdered }}</span></div>
+            <div class="view-field"><span class="label">Qty Received</span><span class="value">{{ line.qtyReceived }}</span></div>
+            <div class="view-field"><span class="label">Free Qty</span><span class="value">{{ line.freeQty }}</span></div>
+            <div class="view-field"><span class="label">Base UOM</span><span class="value">{{ line.baseUom }}</span></div>
+            @if (line.altUom) {
+            <div class="view-field"><span class="label">Alt UOM / Conv</span><span class="value">{{ line.altUom }} × {{ line.conversionFactor }}</span></div>
+            }
+          </div>
+        </div>
+
+        <!-- Warehouse Split -->
+        @if (line.warehouseSplit && line.warehouseSplit.length) {
+        <div class="grn-field-section">
+          <div class="grn-section-label"><i class="ti ti-building-warehouse"></i> Split Quantity by Location</div>
+          <div class="table-responsive">
+            <table class="table table-sm table-bordered mb-0">
+              <thead><tr><th>Warehouse</th><th class="text-end">Qty</th></tr></thead>
+              <tbody>
+                @for (split of line.warehouseSplit; track split.warehouseId) {
+                <tr>
+                  <td>{{ split.warehouseName }}</td>
+                  <td class="text-end">{{ split.qty }}</td>
+                </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+        }
+
+        <!-- Pricing -->
+        <div class="grn-field-section">
+          <div class="grn-section-label"><i class="ti ti-currency-dollar"></i> Pricing &amp; Margin</div>
+          <div class="purchase-view-grid">
+            <div class="view-field"><span class="label">Purchase Cost</span><span class="value">{{ line.purchaseCost | number:'1.2-2' }}</span></div>
+            <div class="view-field"><span class="label">Discount %</span><span class="value">{{ line.discountPct | number:'1.2-2' }}%</span></div>
+            <div class="view-field"><span class="label">Discount Value</span><span class="value">{{ line.discountValue | number:'1.2-2' }}</span></div>
+            <div class="view-field"><span class="label">Tax</span><span class="value">{{ line.tax | number:'1.2-2' }}</span></div>
+            <div class="view-field"><span class="label">MRP</span><span class="value">{{ line.mrp | number:'1.2-2' }}</span></div>
+            <div class="view-field"><span class="label">Landed Cost</span><span class="value fw-semibold">{{ getLineLandedCost(line) | number:'1.2-2' }}</span></div>
+          </div>
+          @if (hasPriceGroups(line)) {
+          <div class="mt-2 pt-2 border-top">
+            <span class="text-muted small me-2">Price Groups:</span>
+            @for (pg of priceGroups; track pg.id) {
+              @if (getLinePriceForGroup(line, pg.id) > 0) {
+              <span class="badge bg-light text-dark me-1">{{ pg.name }}: {{ getLinePriceForGroup(line, pg.id) | number:'1.2-2' }}</span>
+              }
+            }
+          </div>
+          }
+        </div>
+
+        <!-- Batch & Expiry -->
+        @if (showBatchExpiryForLine(line)) {
+        <div class="grn-field-section">
+          <div class="grn-section-label"><i class="ti ti-calendar"></i> Batch &amp; Expiry</div>
+          <div class="purchase-view-grid">
+            <div class="view-field"><span class="label">Batch No</span><span class="value">{{ line.batchNo || '—' }}</span></div>
+            <div class="view-field"><span class="label">Lot No</span><span class="value">{{ line.lotNo || '—' }}</span></div>
+            <div class="view-field"><span class="label">Manufacture Date</span><span class="value">{{ line.manufactureDate || '—' }}</span></div>
+            <div class="view-field"><span class="label">Expiry Date</span><span class="value">{{ line.expiryDate || '—' }}</span></div>
+            <div class="view-field"><span class="label">Quality Status</span><span class="value"><span class="badge" [class.bg-success]="line.qualityStatus === 'Pass'" [class.bg-danger]="line.qualityStatus === 'Fail'" [class.bg-warning]="line.qualityStatus === 'Hold'">{{ line.qualityStatus }}</span></span></div>
+          </div>
+        </div>
+        }
+
+        <!-- Serial Numbers -->
+        @if (showSerialNumbersForLine(line) && getSerialNumbersDisplay(line)) {
+        <div class="grn-field-section">
+          <div class="grn-section-label"><i class="ti ti-barcode"></i> Serial Numbers</div>
+          <p class="mb-0">{{ getSerialNumbersDisplay(line) }}</p>
+        </div>
+        }
+
+        <!-- Industry-specific -->
+        @if (showPharmacyFields(line) && getIndustryExtra(line, 'drugCode')) {
+        <div class="grn-field-section"><div class="grn-section-label"><i class="ti ti-pill"></i> Pharmacy</div><p class="mb-0">Drug Code: {{ getIndustryExtra(line, 'drugCode') }}</p></div>
+        }
+        @if (showHardwareFields(line) && (getIndustryExtra(line, 'length') || getIndustryExtra(line, 'weight'))) {
+        <div class="grn-field-section"><div class="grn-section-label"><i class="ti ti-tool"></i> Hardware</div><p class="mb-0">Length: {{ getIndustryExtra(line, 'length') || '—' }}, Weight: {{ getIndustryExtra(line, 'weight') || '—' }}, Fraction: {{ getIndustryExtra(line, 'fraction') || '—' }}</p></div>
+        }
+        @if (showRestaurantFields(line) && getIndustryExtra(line, 'storageTemperature')) {
+        <div class="grn-field-section"><div class="grn-section-label"><i class="ti ti-temperature"></i> Restaurant</div><p class="mb-0">Storage: {{ getIndustryExtra(line, 'storageTemperature') }}</p></div>
+        }
+        @if (showSparePartsFields(line) && getIndustryExtra(line, 'vehicleModel')) {
+        <div class="grn-field-section"><div class="grn-section-label"><i class="ti ti-car"></i> Spare Parts</div><p class="mb-0">Vehicle: {{ getIndustryExtra(line, 'vehicleModel') }}</p></div>
+        }
+        @if (showTextileFields(line) && (getIndustryExtra(line, 'color') || getIndustryExtra(line, 'size'))) {
+        <div class="grn-field-section"><div class="grn-section-label"><i class="ti ti-shirt"></i> Textile</div><p class="mb-0">Color: {{ getIndustryExtra(line, 'color') || '—' }}, Size: {{ getIndustryExtra(line, 'size') || '—' }}, Roll: {{ getIndustryExtra(line, 'rollLength') || '—' }}</p></div>
+        }
+      </div>
+      }
+    </div>
+  </div>
+
+  <!-- Totals & Summary -->
+  <div class="card mb-4 purchase-view-card">
+    <div class="card-header">
+      <h5 class="card-title mb-0"><i class="ti ti-calculator me-2"></i>Totals &amp; Summary</h5>
+    </div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-2 col-6">
+          <label class="form-label text-muted">Sub Total</label>
+          <p class="mb-0 fw-medium">{{ subTotal | number:'1.2-2' }}</p>
+        </div>
+        <div class="col-md-2 col-6">
+          <label class="form-label text-muted">Discount Total</label>
+          <p class="mb-0 fw-medium">{{ discountTotal | number:'1.2-2' }}</p>
+        </div>
+        <div class="col-md-2 col-6">
+          <label class="form-label text-muted">Tax Total</label>
+          <p class="mb-0 fw-medium">{{ taxTotal | number:'1.2-2' }}</p>
+        </div>
+        <div class="col-md-2 col-6">
+          <label class="form-label text-muted">Freight / Transport</label>
+          <p class="mb-0 fw-medium">{{ freightCharges | number:'1.2-2' }}</p>
+        </div>
+        <div class="col-md-2 col-6">
+          <label class="form-label text-muted">Other Charges</label>
+          <p class="mb-0 fw-medium">{{ otherCharges | number:'1.2-2' }}</p>
+        </div>
+        <div class="col-md-2 col-6">
+          <label class="form-label text-muted fw-bold">Grand Total</label>
+          <p class="mb-0 fw-bold fs-5 text-primary">{{ grandTotal | number:'1.2-2' }}</p>
+        </div>
+        <div class="col-md-2 col-6">
+          <label class="form-label text-muted">Total Quantity</label>
+          <p class="mb-0 fw-medium">{{ totalQuantity }}</p>
+        </div>
+        <div class="col-md-2 col-6">
+          <label class="form-label text-muted">Total Line Items</label>
+          <p class="mb-0 fw-medium">{{ totalLineItems }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quality Control -->
+  <div class="card mb-4 purchase-view-card">
+    <div class="card-header">
+      <h5 class="card-title mb-0"><i class="ti ti-clipboard-check me-2"></i>Quality Control</h5>
+    </div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-2 col-6">
+          <label class="form-label text-muted">Inspected By</label>
+          <p class="mb-0 fw-medium">{{ inspectedBy || '—' }}</p>
+        </div>
+        <div class="col-md-2 col-6">
+          <label class="form-label text-muted">Inspection Date</label>
+          <p class="mb-0 fw-medium">{{ inspectionDate || '—' }}</p>
+        </div>
+        <div class="col-md-2 col-6">
+          <label class="form-label text-muted">Damage Quantity</label>
+          <p class="mb-0 fw-medium">{{ damageQuantity }}</p>
+        </div>
+        <div class="col-md-2 col-6">
+          <label class="form-label text-muted">Rejected Quantity</label>
+          <p class="mb-0 fw-medium">{{ rejectedQuantity }}</p>
+        </div>
+        <div class="col-md-3 col-6">
+          <label class="form-label text-muted">Rejection Reason</label>
+          <p class="mb-0">{{ rejectionReason || '—' }}</p>
+        </div>
+        <div class="col-md-2 col-6">
+          <label class="form-label text-muted">Return to Supplier</label>
+          <p class="mb-0"><span class="badge" [class.bg-success]="returnToSupplier" [class.bg-secondary]="!returnToSupplier">{{ returnToSupplier ? 'Yes' : 'No' }}</span></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Packaging & Logistics -->
+  <div class="card mb-4 purchase-view-card">
+    <div class="card-header">
+      <h5 class="card-title mb-0"><i class="ti ti-package me-2"></i>Packaging &amp; Logistics</h5>
+    </div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-2 col-6">
+          <label class="form-label text-muted">Package Type</label>
+          <p class="mb-0 fw-medium">{{ packageType }}</p>
+        </div>
+        <div class="col-md-2 col-6">
+          <label class="form-label text-muted">Number of Packages</label>
+          <p class="mb-0 fw-medium">{{ numPackages }}</p>
+        </div>
+        <div class="col-md-2 col-6">
+          <label class="form-label text-muted">Gross Weight</label>
+          <p class="mb-0 fw-medium">{{ grossWeight | number:'1.2-2' }} kg</p>
+        </div>
+        <div class="col-md-2 col-6">
+          <label class="form-label text-muted">Volume (CBM)</label>
+          <p class="mb-0 fw-medium">{{ volumeCbm | number:'1.2-2' }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+    </div>
+
+    <!-- Tab 2: Payment History -->
+    <div class="tab-pane fade" id="pane-payment-history" role="tabpanel" aria-labelledby="tab-payment-history">
+  <!-- Payment History -->
+  <div class="card mb-4 purchase-view-card">
+    <div class="card-header">
+      <h5 class="card-title mb-0"><i class="ti ti-credit-card me-2"></i>Payment History</h5>
+      <div class="payment-summary">
+        <span class="badge bg-success me-2">Paid: {{ paidTotal | number:'1.2-2' }}</span>
+        <span class="badge" [class.bg-danger]="balanceDue > 0" [class.bg-secondary]="balanceDue <= 0">Balance: {{ balanceDue | number:'1.2-2' }}</span>
+      </div>
+    </div>
+    <div class="card-body">
+      @if (paymentHistory.length > 0) {
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Date</th>
+              <th>Reference</th>
+              <th class="text-end">Amount</th>
+              <th>Method</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of paymentHistory; track p.reference) {
+            <tr>
+              <td>{{ p.date }}</td>
+              <td>{{ p.reference }}</td>
+              <td class="text-end fw-medium">{{ p.amount | number:'1.2-2' }}</td>
+              <td>{{ p.method }}</td>
+              <td><span class="badge" [class.bg-success]="p.status === 'Completed'" [class.bg-warning]="p.status === 'Pending'" [class.bg-secondary]="p.status !== 'Completed' && p.status !== 'Pending'">{{ p.status }}</span></td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      } @else {
+      <p class="text-muted mb-0">No payment records yet.</p>
+      }
+    </div>
+  </div>
+    </div>
+
+    <!-- Tab 3: Return Data -->
+    <div class="tab-pane fade" id="pane-return-data" role="tabpanel" aria-labelledby="tab-return-data">
+  <!-- Return Data -->
+  <div class="card mb-4 purchase-view-card">
+    <div class="card-header">
+      <h5 class="card-title mb-0"><i class="ti ti-arrow-back-up me-2"></i>Return Data</h5>
+      @if (returnData.length > 0) {
+      <span class="badge bg-warning text-dark">{{ returnData.length }} return(s)</span>
+      }
+    </div>
+    <div class="card-body">
+      @if (returnData.length > 0) {
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Date</th>
+              <th>Reference</th>
+              <th>Product</th>
+              <th class="text-end">Qty Returned</th>
+              <th>Reason</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of returnData; track r.reference) {
+            <tr>
+              <td>{{ r.date }}</td>
+              <td>{{ r.reference }}</td>
+              <td>{{ r.productName }}</td>
+              <td class="text-end">{{ r.qtyReturned }}</td>
+              <td>{{ r.reason }}</td>
+              <td><span class="badge" [class.bg-success]="r.status === 'Approved'" [class.bg-warning]="r.status === 'Pending'" [class.bg-secondary]="r.status !== 'Approved' && r.status !== 'Pending'">{{ r.status }}</span></td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      } @else {
+      <p class="text-muted mb-0">No returns recorded for this purchase.</p>
+      }
+    </div>
+  </div>
+    </div>
+  </div>
+</div>

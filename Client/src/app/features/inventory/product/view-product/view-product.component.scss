@@ -1,0 +1,20 @@
+.product-details-view {
+  .nav-tabs .nav-link {
+    border: 1px solid transparent;
+    &.active {
+      font-weight: 600;
+    }
+  }
+  .product-behaviour-chart {
+    min-height: 280px;
+  }
+
+  .chart-canvas-wrap {
+    height: 260px;
+  }
+
+  .chart-canvas-wrap canvas {
+    width: 100% !important;
+    height: 100% !important;
+  }
+}

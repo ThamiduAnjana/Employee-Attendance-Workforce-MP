@@ -1,0 +1,255 @@
+<div class="modal-header custom-modal-header">
+  <div class="page-title">
+    <h4>{{ isEditMode ? 'Edit Stock Transfer' : 'Add Stock Transfer' }}</h4>
+  </div>
+  <button type="button" class="btn-close" (click)="onCancel()" aria-label="Close"></button>
+</div>
+
+<form [formGroup]="form" (ngSubmit)="onSubmit()">
+  <div class="modal-body">
+    <div class="row">
+      <!-- Transfer Type & Status Section -->
+      <div class="col-lg-6">
+        <div class="mb-3">
+          <label class="form-label">Transfer Type <span class="text-danger ms-1">*</span></label>
+          <mat-select formControlName="transferType" class="custom-mat-select select">
+            <mat-option value="">Select Type</mat-option>
+            <mat-option value="outgoing">Outgoing Transfer</mat-option>
+            <mat-option value="incoming">Incoming Transfer</mat-option>
+          </mat-select>
+          @if (form.get('transferType')?.hasError('required') && form.get('transferType')?.touched) {
+          <small class="text-danger">Transfer type is required</small>
+          }
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="mb-3">
+          <label class="form-label">Status <span class="text-danger ms-1">*</span></label>
+          <mat-select formControlName="status" class="custom-mat-select select">
+            @for (status of statusOptions; track status) {
+            <mat-option [value]="status">{{ status | titlecase }}</mat-option>
+            }
+          </mat-select>
+          @if (form.get('status')?.hasError('required') && form.get('status')?.touched) {
+          <small class="text-danger">Status is required</small>
+          }
+        </div>
+      </div>
+
+      <!-- Transfer From Section -->
+      <div class="col-lg-3">
+        <div class="mb-3">
+          <label class="form-label">Transfer From Branch <span class="text-danger ms-1">*</span></label>
+          <mat-select formControlName="transferFromBranch" class="custom-mat-select select">
+            <mat-option value="">Select Branch</mat-option>
+            @for (branch of branchOptions; track branch) {
+            <mat-option [value]="branch">{{ branch }}</mat-option>
+            }
+          </mat-select>
+          @if (form.get('transferFromBranch')?.hasError('required') && form.get('transferFromBranch')?.touched) {
+          <small class="text-danger">Branch is required</small>
+          }
+        </div>
+      </div>
+
+      <div class="col-lg-3">
+        <div class="mb-3">
+          <label class="form-label">Transfer From Warehouse <span class="text-danger ms-1">*</span></label>
+          <mat-select formControlName="transferFromWarehouse" class="custom-mat-select select">
+            <mat-option value="">Select Warehouse</mat-option>
+            @for (warehouse of warehouseOptions; track warehouse) {
+            <mat-option [value]="warehouse">{{ warehouse }}</mat-option>
+            }
+          </mat-select>
+          @if (form.get('transferFromWarehouse')?.hasError('required') && form.get('transferFromWarehouse')?.touched) {
+          <small class="text-danger">Warehouse is required</small>
+          }
+        </div>
+      </div>
+
+      <!-- Transfer To Section -->
+      <div class="col-lg-3">
+        <div class="mb-3">
+          <label class="form-label">Transfer To Branch <span class="text-danger ms-1">*</span></label>
+          <mat-select formControlName="transferToBranch" class="custom-mat-select select">
+            <mat-option value="">Select Branch</mat-option>
+            @for (branch of branchOptions; track branch) {
+            <mat-option [value]="branch">{{ branch }}</mat-option>
+            }
+          </mat-select>
+          @if (form.get('transferToBranch')?.hasError('required') && form.get('transferToBranch')?.touched) {
+          <small class="text-danger">Branch is required</small>
+          }
+        </div>
+      </div>
+
+      <div class="col-lg-3">
+        <div class="mb-3">
+          <label class="form-label">Transfer To Warehouse <span class="text-danger ms-1">*</span></label>
+          <mat-select formControlName="transferToWarehouse" class="custom-mat-select select">
+            <mat-option value="">Select Warehouse</mat-option>
+            @for (warehouse of warehouseOptions; track warehouse) {
+            <mat-option [value]="warehouse">{{ warehouse }}</mat-option>
+            }
+          </mat-select>
+          @if (form.get('transferToWarehouse')?.hasError('required') && form.get('transferToWarehouse')?.touched) {
+          <small class="text-danger">Warehouse is required</small>
+          }
+        </div>
+      </div>
+
+      <!-- Reason & Reference -->
+      <div class="col-lg-3">
+        <div class="mb-3">
+          <label class="form-label">Reason <span class="text-danger ms-1">*</span></label>
+          <mat-select formControlName="reason" class="custom-mat-select select">
+            <mat-option value="">Select Reason</mat-option>
+            @for (reason of reasonOptions; track reason) {
+            <mat-option [value]="reason">{{ reason }}</mat-option>
+            }
+          </mat-select>
+          @if (form.get('reason')?.hasError('required') && form.get('reason')?.touched) {
+          <small class="text-danger">Reason is required</small>
+          }
+        </div>
+      </div>
+
+      <div class="col-lg-3">
+        <div class="mb-3">
+          <label class="form-label">Reference Number <span class="text-danger ms-1">*</span></label>
+          <input type="text" class="form-control" formControlName="refNumber" placeholder="Enter reference number">
+          @if (form.get('refNumber')?.hasError('required') && form.get('refNumber')?.touched) {
+          <small class="text-danger">Reference number is required</small>
+          }
+        </div>
+      </div>
+
+      <!-- Products Section -->
+      <div class="col-lg-12">
+        <div class="mb-3">
+          <label class="form-label">Products <span class="text-danger ms-1">*</span></label>
+          <div class="table-responsive">
+            <table class="table table-sm">
+              <thead class="table-light">
+                <tr>
+                  <th>Product SKU</th>
+                  <th>Product Name</th>
+                  <th>Batch/Lot</th>
+                  <th>UOM</th>
+                  <th>Qty</th>
+                  <th>Cost</th>
+                  <th>Price Group</th>
+                  <th>Price</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody formArrayName="products">
+                @for (product of productsArray.controls; track $index; let i = $index) {
+                <tr [formGroupName]="i">
+                  <td>
+                    <mat-select formControlName="productSku" class="custom-mat-select select form-control-sm">
+                      <mat-option value="">Select</mat-option>
+                      @for (sku of productSkuOptions; track sku) {
+                      <mat-option [value]="sku">{{ sku }}</mat-option>
+                      }
+                    </mat-select>
+                  </td>
+                  <td>
+                    <mat-select formControlName="productName" class="custom-mat-select select form-control-sm">
+                      <mat-option value="">Select</mat-option>
+                      @for (name of productNameOptions; track name) {
+                      <mat-option [value]="name">{{ name }}</mat-option>
+                      }
+                    </mat-select>
+                  </td>
+                  <td>
+                    <mat-select formControlName="batchLot" class="custom-mat-select select form-control-sm">
+                      <mat-option value="">Select</mat-option>
+                      @for (batch of batchLotOptions; track batch) {
+                      <mat-option [value]="batch">{{ batch }}</mat-option>
+                      }
+                    </mat-select>
+                  </td>
+                  <td>
+                    <mat-select formControlName="uom" class="custom-mat-select select form-control-sm">
+                      <mat-option value="">Select</mat-option>
+                      @for (uom of uomOptions; track uom) {
+                      <mat-option [value]="uom">{{ uom }}</mat-option>
+                      }
+                    </mat-select>
+                  </td>
+                  <td>
+                    <input type="number" class="form-control form-control-sm" formControlName="qty" (change)="calculateTotals()">
+                  </td>
+                  <td>
+                    <input type="number" class="form-control form-control-sm" formControlName="cost" (change)="calculateTotals()">
+                  </td>
+                  <td>
+                    <mat-select formControlName="priceGroup" class="custom-mat-select select form-control-sm">
+                      @for (group of priceGroupOptions; track group) {
+                      <mat-option [value]="group">{{ group }}</mat-option>
+                      }
+                    </mat-select>
+                  </td>
+                  <td>
+                    <input type="number" class="form-control form-control-sm" formControlName="price" (change)="calculateTotals()">
+                  </td>
+                  <td>
+                    <button type="button" class="btn btn-sm btn-danger" (click)="removeProduct(i)" [disabled]="productsArray.length === 1">
+                      <i class="feather icon-trash-2"></i>
+                    </button>
+                  </td>
+                </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <button type="button" class="btn btn-sm btn-secondary mt-2" (click)="addProduct()">
+            <i class="feather icon-plus"></i> Add Product
+          </button>
+        </div>
+      </div>
+
+      <!-- Totals Section -->
+      <div class="col-lg-12">
+        <div class="row">
+          <div class="col-lg-3">
+            <div class="mb-3">
+              <label class="form-label">Total Quantity</label>
+              <div class="form-control bg-light">{{ totalQty }}</div>
+            </div>
+          </div>
+          <div class="col-lg-3">
+            <div class="mb-3">
+              <label class="form-label">Total Cost</label>
+              <div class="form-control bg-light">{{ totalCost | currency }}</div>
+            </div>
+          </div>
+          <div class="col-lg-3">
+            <div class="mb-3">
+              <label class="form-label">Total Price</label>
+              <div class="form-control bg-light">{{ totalPrice | currency }}</div>
+            </div>
+          </div>
+          <div class="col-lg-3">
+            <div class="mb-3">
+              <label class="form-label">No. of Products</label>
+              <div class="form-control bg-light">{{ productsArray.length }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-footer mb-2">
+    <button type="button" class="btn btn-secondary me-2" (click)="onCancel()">Cancel</button>
+    <button type="submit" class="btn btn-primary me-2" [disabled]="form.invalid">
+      {{ isEditMode ? 'Update Transfer' : 'Create Transfer' }}
+    </button>
+    <button type="button" class="btn btn-info me-2" [disabled]="form.invalid">
+      {{ isEditMode ? 'Update Invoice Transfer' : 'Create Invoice Transfer' }}
+    </button>
+  </div>
+</form>

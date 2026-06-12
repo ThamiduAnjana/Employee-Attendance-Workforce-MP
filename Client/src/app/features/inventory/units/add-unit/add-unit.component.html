@@ -1,0 +1,53 @@
+<div class="modal-header border-0 custom-modal-header">
+    <div class="page-title">
+        <h4>{{ isEditing ? 'Edit Unit' : 'Add Unit' }}</h4>
+    </div>
+    <button type="button" class="btn-close" (click)="cancel()" aria-label="Close"></button>
+</div>
+
+<div class="modal-body custom-modal-body">
+    <form [formGroup]="addUnitForm" (ngSubmit)="onAddUnit()">
+        <div class="row g-2">
+            <div class="col-md-6">
+                <div class="mb-2">
+                    <label class="form-label small">Unit Code <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" formControlName="code" placeholder="e.g., KG"
+                        [class.is-invalid]="addUnitForm.get('code')?.invalid && addUnitForm.get('code')?.touched">
+                    @if (addUnitForm.get('code')?.invalid && addUnitForm.get('code')?.touched) {
+                    <div class="invalid-feedback small d-block">Unit code is required</div>
+                    }
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="mb-2">
+                    <label class="form-label small">Unit Name <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" formControlName="name" placeholder="e.g., Kilogram"
+                        [class.is-invalid]="addUnitForm.get('name')?.invalid && addUnitForm.get('name')?.touched">
+                    @if (addUnitForm.get('name')?.invalid && addUnitForm.get('name')?.touched) {
+                    <div class="invalid-feedback small d-block">Unit name is required</div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="mb-2">
+            <label class="form-label small">Status</label>
+            <div class="form-check form-switch mt-1">
+                <input class="form-check-input" type="checkbox" id="unit-status" formControlName="status">
+                <label class="form-check-label small" for="unit-status">
+                    <span class="badge" [class.bg-success]="addUnitForm.get('status')?.value"
+                        [class.bg-danger]="!addUnitForm.get('status')?.value">
+                        {{ addUnitForm.get('status')?.value ? 'Active' : 'Inactive' }}
+                    </span>
+                </label>
+            </div>
+        </div>
+
+        <div class="modal-footer gap-2 mt-3">
+            <button type="button" class="btn btn-secondary" (click)="cancel()">Cancel</button>
+            <button type="submit" class="btn btn-primary" [disabled]="addUnitForm.invalid">
+                <i class="feather" [class.icon-plus]="!isEditing" [class.icon-edit]="isEditing" [class.me-1]="true"></i>{{ isEditing ? 'Update Unit' : 'Add Unit' }}
+            </button>
+        </div>
+    </form>
+</div>
