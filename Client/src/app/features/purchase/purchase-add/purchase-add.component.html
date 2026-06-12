@@ -1,0 +1,970 @@
+<div class="page-header">
+  <div class="add-item d-flex">
+    <div class="page-title">
+      <h4>GRN – Goods Received Note</h4>
+      <h6>Record products received from suppliers (Universal POS – spec)</h6>
+    </div>
+  </div>
+  <ul class="table-top-head">
+    <li>
+      <div class="page-btn mt-0">
+        <a [routerLink]="routes.purchaseList" class="btn btn-secondary w-100">
+          <i class="feather icon-arrow-left me-2"></i>Back to Purchase List
+        </a>
+      </div>
+    </li>
+  </ul>
+</div>
+
+<form class="grn-form" [formGroup]="grnForm">
+  <div class="card mb-4">
+    <div class="card-body">
+      <ul class="nav nav-tabs mb-3" id="grnTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+          <button class="nav-link active" id="tab-grn-supplier" data-bs-toggle="tab" data-bs-target="#pane-grn-supplier"
+            type="button" role="tab" aria-controls="pane-grn-supplier" aria-selected="true">GRN &amp; Supplier</button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="tab-product-entry" data-bs-toggle="tab" data-bs-target="#pane-product-entry"
+            type="button" role="tab" aria-controls="pane-product-entry" aria-selected="false">Product Entry @if
+            (grnLines.length > 0) {
+            <span class="badge grn-line-count">{{ grnLines.length }} item{{ grnLines.length !== 1 ? 's' : ''
+              }}</span>
+            }</button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="tab-quality" data-bs-toggle="tab" data-bs-target="#pane-quality" type="button"
+            role="tab" aria-controls="pane-quality" aria-selected="false">Quality Control</button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="tab-packaging" data-bs-toggle="tab" data-bs-target="#pane-packaging"
+            type="button" role="tab" aria-controls="pane-packaging" aria-selected="false">Packaging &amp;
+            Logistics</button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="tab-stock-impact" data-bs-toggle="tab" data-bs-target="#pane-stock-impact"
+            type="button" role="tab" aria-controls="pane-stock-impact" aria-selected="false">Stock Impact</button>
+        </li>
+      </ul>
+
+      <div class="tab-content" id="grnTabsContent">
+        <!-- Tab 1: GRN & Supplier -->
+        <div class="tab-pane fade show active" id="pane-grn-supplier" role="tabpanel"
+          aria-labelledby="tab-grn-supplier">
+          <div class="card mb-4">
+            <div class="card-header">
+              <h5 class="card-title mb-0">GRN Metadata</h5>
+            </div>
+            <div class="card-body">
+              <div class="row g-3">
+                <div class="col-md-2 col-6">
+                  <label class="form-label">GRN Number (Auto Generated)</label>
+                  <input type="text" class="form-control" formControlName="grnNo" readonly />
+                </div>
+                <div class="col-md-2 col-6">
+                  <label class="form-label">GRN Date &amp; Time</label>
+                  <input type="datetime-local" class="form-control" formControlName="grnDateTime" />
+                </div>
+                <div class="col-md-2 col-6">
+                  <label class="form-label">PO Reference</label>
+                  <mat-select class="custom-mat-select select w-100" placeholder="Select PO(s)"
+                    formControlName="poReferences" multiple>
+                    @for (po of poReferenceOptions; track po) {
+                    <mat-option [value]="po">{{ po }}</mat-option>
+                    }
+                  </mat-select>
+                </div>
+                <div class="col-md-2 col-6">
+                  <label class="form-label">Supplier Invoice No</label>
+                  <input type="text" class="form-control" formControlName="supplierInvoiceNo" />
+                </div>
+                <div class="col-md-2 col-6">
+                  <label class="form-label">Supplier Invoice Date</label>
+                  <input type="date" class="form-control" formControlName="supplierInvoiceDate" />
+                </div>
+                <div class="col-md-2 col-6">
+                  <label class="form-label">GRN Status</label>
+                  <mat-select class="custom-mat-select select w-100" formControlName="grnStatus">
+                    <mat-option value="Draft">Draft</mat-option>
+                    <mat-option value="Submitted">Submitted</mat-option>
+                    <mat-option value="Approved">Approved</mat-option>
+                    <mat-option value="Cancelled">Cancelled</mat-option>
+                  </mat-select>
+                </div>
+                <div class="col-md-4 col-6">
+                  <label class="form-label">Supplier (search/select)</label>
+                  <div class="dropdown supplier-search-select d-flex">
+                    <div class="input-group flex-grow-1" #supplierDropdownTrigger data-bs-toggle="dropdown"
+                      data-bs-auto-close="outside" aria-expanded="false">
+                      <input type="text" class="form-control" formControlName="supplierName"
+                        placeholder="Search or select supplier" autocomplete="off" />
+                      <button class="btn btn-outline-secondary dropdown-toggle" type="button" title="Select supplier">
+                        <!-- <i class="ti ti-chevron-down"></i> -->
+                      </button>
+                    </div>
+                    <ul class="dropdown-menu dropdown-menu-end supplier-dropdown-menu">
+                      <li class="px-2 py-1 border-bottom">
+                        <input type="text" class="form-control form-control-sm" placeholder="Search supplier..."
+                          [(ngModel)]="supplierSearchQuery" [ngModelOptions]="{ standalone: true }"
+                          (click)="$event.stopPropagation()" autocomplete="off" />
+                      </li>
+                      @for (s of filteredSupplierOptions; track s) {
+                      <li>
+                        <a class="dropdown-item" href="javascript:void(0)"
+                          (click)="selectSupplier(s); closeSupplierDropdown()">{{ s }}</a>
+                      </li>
+                      }
+                      @if (filteredSupplierOptions.length === 0) {
+                      <li class="dropdown-item text-muted text-center">No suppliers found</li>
+                      }
+                      <li>
+                        <hr class="dropdown-divider" />
+                      </li>
+                      <li>
+                        <a class="dropdown-item text-primary fw-medium" [routerLink]="routes.addSupplier">
+                          <i class="ti ti-plus me-1"></i>Add new supplier
+                        </a>
+                      </li>
+                    </ul>
+                    <!-- <a [routerLink]="routes.addSupplier" class="btn btn-outline-primary ms-2" title="Add new supplier">
+              <i class="ti ti-plus me-1"></i>Add
+            </a> -->
+                  </div>
+                </div>
+                <div class="col-md-2 col-6">
+                  <label class="form-label">Branch</label>
+                  <mat-select class="custom-mat-select select w-100" placeholder="Select Branch"
+                    formControlName="branchName">
+                    @for (b of branchOptions; track b) {
+                    <mat-option [value]="b">{{ b }}</mat-option>
+                    }
+                  </mat-select>
+                </div>
+                <div class="col-md-2 col-6">
+                  <label class="form-label">Warehouse</label>
+                  <mat-select class="custom-mat-select select w-100" placeholder="Select"
+                    formControlName="warehouseNames" multiple>
+                    @for (w of warehouseOptions; track w) {
+                    <mat-option [value]="w">{{ w }}</mat-option>
+                    }
+                  </mat-select>
+                </div>
+                <div class="col-md-2 col-6">
+                  <label class="form-label">Received By</label>
+                  <mat-select class="custom-mat-select select w-100" placeholder="Select" formControlName="receivedBy">
+                    @for (u of receivedByOptions; track u) {
+                    <mat-option [value]="u">{{ u }}</mat-option>
+                    }
+                  </mat-select>
+                </div>
+                <div class="col-md-2 col-6">
+                  <label class="form-label">Payment Terms</label>
+                  <mat-select class="custom-mat-select select w-100" formControlName="paymentTerms">
+                    <mat-option value="Cash">Cash</mat-option>
+                    <mat-option value="Credit">Credit</mat-option>
+                    <mat-option value="Days">Days</mat-option>
+                  </mat-select>
+                </div>
+                @if (grnForm.get('paymentTerms')?.value === 'Days') {
+                <div class="col-md-1 col-6">
+                  <label class="form-label">Days</label>
+                  <input type="number" class="form-control" formControlName="paymentTermsDays" min="0" />
+                </div>
+                }
+                <div class="col-12">
+                  <label class="form-label">Remarks / Notes</label>
+                  <textarea class="form-control" formControlName="remarks" rows="2" placeholder="Notes"></textarea>
+                </div>
+              </div>
+              <!-- Attachments -->
+              <div class="row g-3 mt-3">
+                <div class="col-12 d-flex align-items-center justify-content-between">
+                  <h5 class="card-title mb-0">Attachments</h5>
+                  <button type="button" class="btn btn-outline-primary btn-sm" (click)="addAttachment()">
+                    <i class="ti ti-plus me-1"></i>Add Attachment
+                  </button>
+                </div>
+              </div>
+              <div formArrayName="attachments">
+                @for (att of attachments.controls; track $index) {
+                <div class="row g-3 mb-2 align-items-end" [formGroupName]="$index">
+                  <div class="col-md-3 col-6">
+                    <label class="form-label">Category</label>
+                    <mat-select class="custom-mat-select select w-100" formControlName="category">
+                      @for (cat of attachmentCategoryOptions; track cat) {
+                      <mat-option [value]="cat">{{ cat }}</mat-option>
+                      }
+                    </mat-select>
+                  </div>
+                  <div class="col-md-3 col-6">
+                    <label class="form-label">Select Image / File</label>
+                    <input type="file" class="form-control" accept=".pdf,image/*"
+                      (change)="onAttachmentFileChange($event, $index)" />
+                    @if (att.get('fileName')?.value) {
+                    <small class="text-muted">{{ att.get('fileName')?.value }}</small>
+                    }
+                  </div>
+                  <div class="col-md-4 col-6">
+                    <label class="form-label">Notes</label>
+                    <input type="text" class="form-control" formControlName="notes"
+                      placeholder="Optional note for this file" />
+                  </div>
+                  <div class="col-md-2 col-6">
+                    <button type="button" class="btn btn-outline-danger" (click)="removeAttachment($index)"
+                      title="Remove">
+                      <i class="ti ti-trash"></i>
+                    </button>
+                  </div>
+                </div>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Product Entry -->
+        <div class="tab-pane fade" id="pane-product-entry" role="tabpanel" aria-labelledby="tab-product-entry">
+          <div class="grn-product-entry-card">
+            <div class="card-body">
+
+              <!-- Pricing Strategy Engine (pricing-stategies.md §4) -->
+              <div class="col-12 pt-3 mt-2 mb-3 pricing-strategy-engine">
+                <h6 class="mb-2">Pricing Strategy</h6>
+                <div class="row g-3">
+                  <div class="col-md-4 col-12">
+                    <label class="form-label">Strategy</label>
+                    <mat-select class="custom-mat-select select w-100" placeholder="Select pricing strategy"
+                      [ngModel]="pricingStrategyId" (ngModelChange)="onPricingStrategyChange($event)"
+                      [ngModelOptions]="{ standalone: true }" name="pricingStrategyId">
+                      @for (s of availableStrategies; track s.id) {
+                      <mat-option [value]="s.id">{{ s.strategy_name }}</mat-option>
+                      }
+                    </mat-select>
+                  </div>
+                  <div class="col-md-2 col-6">
+                    <label class="form-label">Mode</label>
+                    <input type="text" class="form-control bg-light" [value]="grnPricingMode ?? '—'" readonly />
+                  </div>
+                  <div class="col-md-6 col-12">
+                    <label class="form-label">Formula</label>
+                    <input type="text" class="form-control bg-light" [value]="formulaDescription" readonly
+                      [title]="formulaDescription" />
+                  </div>
+                </div>
+              </div>
+
+              @if (grnLines.length === 0) {
+              <div class="grn-empty-state">
+                <div class="grn-empty-state-icon">
+                  <i class="ti ti-package-import"></i>
+                </div>
+                <h6 class="grn-empty-state-title">No products added yet</h6>
+                <p class="grn-empty-state-text">Add product lines to record received goods. Click below to add your
+                  first line.
+                </p>
+                <button type="button" class="btn btn-primary" (click)="addLine()">
+                  <i class="ti ti-plus me-1"></i>Add First Line
+                </button>
+              </div>
+              } @else {
+              <div class="grn-product-lines">
+                @for (line of grnLines; track $index) {
+                <div class="grn-product-line">
+                  <!-- Header: Line #, Product Search, Remove -->
+                  <div class="grn-line-header">
+                    <div class="grn-line-number">{{ $index + 1 }}</div>
+                    <div class="grn-product-search-section">
+                      <div class="input-group">
+                        <input type="text" class="form-control" [(ngModel)]="line.productName"
+                          [ngModelOptions]="{ standalone: true }" [name]="'productName_' + $index"
+                          placeholder="Search product by name, barcode, or SKU" readonly />
+                        <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal"
+                          data-bs-target="#grnProductSearchModal" (click)="openProductSearchForLine($index)"
+                          title="Search Product">
+                          <i class="ti ti-search"></i>
+                        </button>
+                      </div>
+                      <div class="d-flex gap-2 mt-2 flex-wrap">
+                        @if (line.productCode) {
+                        <span class="grn-info-badge"><strong>Code:</strong> {{ line.productCode }}</span>
+                        }
+                        @if (line.sku) {
+                        <span class="grn-info-badge"><strong>SKU:</strong> {{ line.sku }}</span>
+                        }
+                      </div>
+                    </div>
+                    <button type="button" class="btn btn-outline-danger btn-icon" (click)="removeLine($index)"
+                      title="Remove Product">
+                      <i class="ti ti-trash"></i>
+                    </button>
+                  </div>
+
+                  <!-- Basic Information -->
+                  <div class="grn-field-section">
+                    <div class="grn-section-label">
+                      <i class="ti ti-info-circle"></i>
+                      Basic Information & Quantity Details
+                    </div>
+                    <div class="grn-field-grid grn-field-grid-4">
+                      <div class="grn-field-wrapper">
+                        <label class="form-label">Product Type</label>
+                        <select class="form-select" [(ngModel)]="line.productType"
+                          [ngModelOptions]="{ standalone: true }" [name]="'productType_' + $index">
+                          @for (pt of productTypeOptions; track pt) {
+                          <option [value]="pt">{{ pt }}</option>
+                          }
+                        </select>
+                      </div>
+                      <div class="grn-field-wrapper">
+                        <label class="form-label">Industry</label>
+                        <select class="form-select" [(ngModel)]="line.industryType"
+                          [ngModelOptions]="{ standalone: true }" [name]="'industryType_' + $index">
+                          @for (ind of industryOptions; track ind) {
+                          <option [value]="ind">{{ ind }}</option>
+                          }
+                        </select>
+                      </div>
+                      <div class="grn-field-wrapper">
+                        <label class="form-label">Rack / Shelf / Bin</label>
+                        <input type="text" class="form-control" [(ngModel)]="line.rack"
+                          [ngModelOptions]="{ standalone: true }" [name]="'rack_' + $index" placeholder="e.g. A-01" />
+                      </div>
+                      <div class="grn-field-wrapper">
+                        <label class="form-label">Zone</label>
+                        <select class="form-select" [(ngModel)]="line.zone" [ngModelOptions]="{ standalone: true }"
+                          [name]="'zone_' + $index">
+                          @for (z of zoneOptions; track z) {
+                          <option [value]="z">{{ z }}</option>
+                          }
+                        </select>
+                      </div>
+                      <div class="grn-field-wrapper">
+                        <label class="form-label">Quantity Ordered</label>
+                        <input type="number" class="form-control text-end" [(ngModel)]="line.qtyOrdered"
+                          [ngModelOptions]="{ standalone: true }" [name]="'qtyOrdered_' + $index" min="0" />
+                      </div>
+                      <div class="grn-field-wrapper">
+                        <label class="form-label">Quantity Received</label>
+                        <input type="number" class="form-control text-end" [(ngModel)]="line.qtyReceived"
+                          [ngModelOptions]="{ standalone: true }" [name]="'qtyReceived_' + $index" min="0" />
+                      </div>
+                      <div class="grn-field-wrapper">
+                        <label class="form-label">Free Quantity</label>
+                        <input type="number" class="form-control text-end" [(ngModel)]="line.freeQty"
+                          [ngModelOptions]="{ standalone: true }" [name]="'freeQty_' + $index" min="0" />
+                      </div>
+                      <div class="grn-field-wrapper">
+                        <label class="form-label">Base UOM</label>
+                        <select class="form-select" [(ngModel)]="line.baseUom" [ngModelOptions]="{ standalone: true }"
+                          [name]="'baseUom_' + $index">
+                          @for (u of uomOptions; track u) {
+                          <option [value]="u">{{ u }}</option>
+                          }
+                        </select>
+                      </div>
+                      <div class="grn-field-wrapper">
+                        <label class="form-label">Alt UOM / Conv</label>
+                        <div class="d-flex gap-1">
+                          <input type="text" class="form-control" [(ngModel)]="line.altUom"
+                            [ngModelOptions]="{ standalone: true }" [name]="'altUom_' + $index" placeholder="e.g. BOX"
+                            style="flex: 1;" />
+                          <input type="number" class="form-control text-end" [(ngModel)]="line.conversionFactor"
+                            [ngModelOptions]="{ standalone: true }" [name]="'conv_' + $index" step="0.01"
+                            placeholder="1" style="width: 4rem;" title="Conversion factor" />
+                        </div>
+                      </div>
+                      <div class="grn-field-wrapper">
+                        <label class="form-label">Storage Temperature</label>
+                        <input type="text" class="form-control" [ngModel]="getIndustryExtra(line, 'storageTemperature')"
+                          (ngModelChange)="setIndustryExtra(line, 'storageTemperature', $event)"
+                          [ngModelOptions]="{ standalone: true }" [name]="'storageTemp_' + $index"
+                          placeholder="e.g. 2-8°C" />
+                      </div>
+                      @if (showPharmacyFields(line)) {
+                      <div class="grn-field-wrapper">
+                        <label class="form-label">Drug Code</label>
+                        <input type="text" class="form-control" [ngModel]="getIndustryExtra(line, 'drugCode')"
+                          (ngModelChange)="setIndustryExtra(line, 'drugCode', $event)"
+                          [ngModelOptions]="{ standalone: true }" [name]="'drugCode_' + $index"
+                          placeholder="Drug code" />
+                      </div>
+                      }
+                      @if (showSparePartsFields(line)) {
+                      <div class="grn-field-wrapper">
+                        <label class="form-label">Vehicle Model</label>
+                        <input type="text" class="form-control" [ngModel]="getIndustryExtra(line, 'vehicleModel')"
+                          (ngModelChange)="setIndustryExtra(line, 'vehicleModel', $event)"
+                          [ngModelOptions]="{ standalone: true }" [name]="'vehicleModel_' + $index"
+                          placeholder="e.g. Toyota Camry 2020" />
+                      </div>
+                      }
+                    </div>
+                  </div>
+
+                  <!-- Split Quantity by Location (spec §4.5) -->
+                  <div class="grn-field-section grn-collapsible">
+                    <div class="grn-section-label grn-collapse-trigger"
+                      (click)="toggleLineSection($index, 'warehouseSplit')">
+                      <i class="ti ti-chevron-down"
+                        [class.rotated]="!isLineSectionExpanded($index, 'warehouseSplit')"></i>
+                      <i class="ti ti-building-warehouse"></i>
+                      Split Quantity by Location
+                    </div>
+                    @if (isLineSectionExpanded($index, 'warehouseSplit')) {
+                    <div class="mt-2">
+                      @for (split of line.warehouseSplit; track split.warehouseId) {
+                      <div class="d-flex gap-2 align-items-end mb-2">
+                        <div class="grn-field-wrapper" style="flex: 1; min-width: 120px;">
+                          <label class="form-label">Branch-Warehouse</label>
+                          <mat-select class="custom-mat-select select w-100" [(ngModel)]="split.warehouseName"
+                            [ngModelOptions]="{ standalone: true }"
+                            [name]="'splitWh_' + $index + '_' + split.warehouseId">
+                            @for (w of warehouseOptions; track w) {
+                            <mat-option [value]="w">{{ w }}</mat-option>
+                            }
+                          </mat-select>
+                        </div>
+                        <div class="grn-field-wrapper" style="width: 100px;">
+                          <label class="form-label">Qty</label>
+                          <input type="number" class="form-control text-end" [(ngModel)]="split.qty"
+                            [ngModelOptions]="{ standalone: true }"
+                            [name]="'splitQty_' + $index + '_' + split.warehouseId" min="0" />
+                        </div>
+                        <button type="button" class="btn btn-outline-danger btn-icon"
+                          (click)="removeWarehouseSplitRow(line, line.warehouseSplit.indexOf(split))" title="Remove">
+                          <i class="ti ti-trash"></i>
+                        </button>
+                      </div>
+                      }
+                      <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <button type="button" class="btn btn-outline-primary btn-sm"
+                          (click)="addWarehouseSplitRow(line)">
+                          <i class="ti ti-plus me-1"></i>Add Location
+                        </button>
+                        @if (line.warehouseSplit.length) {
+                        <span class="text-muted small">Total: {{ getWarehouseSplitTotal(line) }} / {{ line.qtyReceived
+                          }} received</span>
+                        }
+                      </div>
+                    </div>
+                    }
+                  </div>
+
+                  <!-- Pricing & Margin -->
+                  <div class="grn-field-section">
+                    <div class="grn-section-label">
+                      <i class="ti ti-currency-dollar"></i>
+                      Pricing &amp; Margin
+                    </div>
+                    <div class="grn-field-grid grn-field-grid-5">
+                      <div class="grn-field-wrapper">
+                        <label class="form-label">Purchase Cost</label>
+                        @if (isCostEditable(line)) {
+                        <input type="number" class="form-control text-end" [(ngModel)]="line.purchaseCost"
+                          (ngModelChange)="onLineCostChange(line)" [ngModelOptions]="{ standalone: true }"
+                          [name]="'purchaseCost_' + $index" min="0" step="0.01" />
+                        } @else {
+                        <input type="number" class="form-control text-end bg-light" [ngModel]="line.purchaseCost"
+                          [ngModelOptions]="{ standalone: true }" [name]="'purchaseCost_ro_' + $index" min="0"
+                          step="0.01" readonly [title]="formulaDescription" />
+                        }
+                      </div>
+                      <div class="grn-field-wrapper">
+                        <label class="form-label">Discount %</label>
+                        @if (isDiscountPctVisible(line)) {
+                        <input type="number" class="form-control text-end" [(ngModel)]="line.discountPct"
+                          (ngModelChange)="onLineDiscountPctChange(line)" [ngModelOptions]="{ standalone: true }"
+                          [name]="'discPct_' + $index" min="0" max="100" step="0.01" />
+                        } @else {
+                        <input type="text" class="form-control text-end bg-light" value="—" readonly />
+                        }
+                      </div>
+                      <div class="grn-field-wrapper">
+                        <label class="form-label">Discount Value</label>
+                        <input type="number" class="form-control text-end" [(ngModel)]="line.discountValue"
+                          [ngModelOptions]="{ standalone: true }" [name]="'discValue_' + $index" min="0" step="0.01"
+                          placeholder="0" />
+                      </div>
+                      <div class="grn-field-wrapper">
+                        <label class="form-label">Tax %</label>
+                        <input type="number" class="form-control text-end" [(ngModel)]="line.tax"
+                          [ngModelOptions]="{ standalone: true }" [name]="'tax_' + $index" min="0" step="0.01" />
+                      </div>
+                      <div class="grn-field-wrapper">
+                        <label class="form-label">MRP</label>
+                        @if (isMrpEditable(line)) {
+                        <input type="number" class="form-control text-end" [(ngModel)]="line.mrp"
+                          (ngModelChange)="onLineMrpChange(line)" [ngModelOptions]="{ standalone: true }"
+                          [name]="'mrp_' + $index" min="0" step="0.01"
+                          [class.is-invalid]="hasMrpLessThanCostWarning(line)" />
+                        } @else {
+                        <input type="number" class="form-control text-end bg-light" [ngModel]="line.mrp"
+                          [ngModelOptions]="{ standalone: true }" [name]="'mrp_ro_' + $index" min="0" step="0.01"
+                          readonly [title]="formulaDescription" />
+                        }
+                      </div>
+                      @if (grnPricingMode === 'mrp_from_cost') {
+                      <div class="grn-field-wrapper">
+                        <label class="form-label">Margin %</label>
+                        <input type="number" class="form-control text-end" [(ngModel)]="line.marginPercent"
+                          (ngModelChange)="onLineMarginPercentChange(line)" [ngModelOptions]="{ standalone: true }"
+                          [name]="'marginPct_' + $index" min="0" step="0.01" />
+                      </div>
+                      }
+
+
+                      <div class="grn-field-wrapper">
+                        <label class="form-label">LANDED COST</label>
+                        <div class="grn-calculated-field">
+                          <span class="grn-calculated-value">{{ getLineLandedCost(line) | number : '1.2-2' }}</span>
+                        </div>
+                        @if (hasMrpLessThanCostWarning(line)) {
+                        <div class="grn-warning-banner">
+                          <i class="ti ti-alert-triangle"></i>
+                          <span>Warning: MRP is less than Purchase Cost. Please verify pricing.</span>
+                        </div>
+                        }
+                      </div>
+                    </div>
+
+                  </div>
+
+                  <!-- Batch & Expiry (Conditional) -->
+                  @if (showBatchExpiryForLine(line)) {
+                  <div class="grn-field-section grn-collapsible">
+                    <div class="grn-section-label grn-collapse-trigger" (click)="toggleLineSection($index, 'batch')">
+                      <i class="ti ti-chevron-down" [class.rotated]="!isLineSectionExpanded($index, 'batch')"></i>
+                      <i class="ti ti-calendar"></i>
+                      Batch &amp; Expiry Details
+                    </div>
+                    @if (isLineSectionExpanded($index, 'batch')) {
+                    <div class="grn-field-grid grn-field-grid-5 mt-2">
+                      <div class="grn-field-wrapper">
+                        <label class="form-label">Batch Number</label>
+                        <input type="text" class="form-control" [(ngModel)]="line.batchNo"
+                          [ngModelOptions]="{ standalone: true }" [name]="'batchNo_' + $index" placeholder="Batch #" />
+                      </div>
+                      <div class="grn-field-wrapper">
+                        <label class="form-label">Lot Number</label>
+                        <input type="text" class="form-control" [(ngModel)]="line.lotNo"
+                          [ngModelOptions]="{ standalone: true }" [name]="'lotNo_' + $index" placeholder="Lot #" />
+                      </div>
+                      <div class="grn-field-wrapper">
+                        <label class="form-label">Manufacture Date</label>
+                        <input type="date" class="form-control" [(ngModel)]="line.manufactureDate"
+                          [ngModelOptions]="{ standalone: true }" [name]="'mfgDate_' + $index" />
+                      </div>
+                      <div class="grn-field-wrapper">
+                        <label class="form-label">Expiry Date</label>
+                        <input type="date" class="form-control" [(ngModel)]="line.expiryDate"
+                          [ngModelOptions]="{ standalone: true }" [name]="'expiryDate_' + $index" />
+                      </div>
+                      <div class="grn-field-wrapper">
+                        <label class="form-label">Quality Status</label>
+                        <select class="form-select" [(ngModel)]="line.qualityStatus"
+                          [ngModelOptions]="{ standalone: true }" [name]="'quality_' + $index">
+                          @for (q of qualityStatusOptions; track q) {
+                          <option [value]="q">{{ q }}</option>
+                          }
+                        </select>
+                      </div>
+                    </div>
+                    }
+                  </div>
+                  }
+
+                  <!-- Serial Numbers (Conditional) -->
+                  <div class="grn-field-section">
+                    <div class="grn-section-label">
+                      <i class="ti ti-barcode"></i>
+                      Serial Numbers
+                    </div>
+                    <div class="grn-field-wrapper mt-2">
+                      <label class="form-label">Serial Numbers (comma-separated)</label>
+                      <input type="text" class="form-control" [ngModel]="getSerialNumbersDisplay(line)"
+                        (ngModelChange)="setSerialNumbersFromDisplay(line, $event)"
+                        [ngModelOptions]="{ standalone: true }" [name]="'serialNumbers_' + $index"
+                        placeholder="SN001, SN002, SN003..." />
+                    </div>
+                  </div>
+
+                  <!-- Industry-Specific Fields (spec §12) -->
+
+                  @if (showHardwareFields(line)) {
+                  <div class="grn-field-section">
+                    <div class="grn-section-label"><i class="ti ti-tool"></i>Hardware</div>
+                    <div class="grn-field-grid grn-field-grid-4 mt-2">
+                      <div class="grn-field-wrapper">
+                        <label class="form-label">Length</label>
+                        <input type="number" class="form-control text-end" [ngModel]="getIndustryExtra(line, 'length')"
+                          (ngModelChange)="setIndustryExtra(line, 'length', $event)"
+                          [ngModelOptions]="{ standalone: true }" [name]="'length_' + $index" step="0.01" />
+                      </div>
+                      <div class="grn-field-wrapper">
+                        <label class="form-label">Fraction</label>
+                        <input type="text" class="form-control" [ngModel]="getIndustryExtra(line, 'fraction')"
+                          (ngModelChange)="setIndustryExtra(line, 'fraction', $event)"
+                          [ngModelOptions]="{ standalone: true }" [name]="'fraction_' + $index"
+                          placeholder="e.g. 1/2" />
+                      </div>
+                      <div class="grn-field-wrapper">
+                        <label class="form-label">Weight</label>
+                        <input type="number" class="form-control text-end" [ngModel]="getIndustryExtra(line, 'weight')"
+                          (ngModelChange)="setIndustryExtra(line, 'weight', $event)"
+                          [ngModelOptions]="{ standalone: true }" [name]="'weight_' + $index" step="0.01" />
+                      </div>
+                    </div>
+                  </div>
+                  }
+
+                  @if (showTextileFields(line)) {
+                  <div class="grn-field-section">
+                    <div class="grn-section-label"><i class="ti ti-shirt"></i>Textile</div>
+                    <div class="grn-field-grid grn-field-grid-4 mt-2">
+                      <div class="grn-field-wrapper">
+                        <label class="form-label">Color</label>
+                        <input type="text" class="form-control" [ngModel]="getIndustryExtra(line, 'color')"
+                          (ngModelChange)="setIndustryExtra(line, 'color', $event)"
+                          [ngModelOptions]="{ standalone: true }" [name]="'color_' + $index" />
+                      </div>
+                      <div class="grn-field-wrapper">
+                        <label class="form-label">Size</label>
+                        <input type="text" class="form-control" [ngModel]="getIndustryExtra(line, 'size')"
+                          (ngModelChange)="setIndustryExtra(line, 'size', $event)"
+                          [ngModelOptions]="{ standalone: true }" [name]="'size_' + $index" placeholder="S, M, L, XL" />
+                      </div>
+                      <div class="grn-field-wrapper">
+                        <label class="form-label">Roll Length</label>
+                        <input type="number" class="form-control text-end"
+                          [ngModel]="getIndustryExtra(line, 'rollLength')"
+                          (ngModelChange)="setIndustryExtra(line, 'rollLength', $event)"
+                          [ngModelOptions]="{ standalone: true }" [name]="'rollLength_' + $index" step="0.01" />
+                      </div>
+                    </div>
+                  </div>
+                  }
+
+                  <!-- Price Groups (Collapsible) -->
+                  <div class="grn-field-section grn-collapsible">
+                    <div class="grn-section-label grn-collapse-trigger"
+                      (click)="toggleLineSection($index, 'priceGroups')">
+                      <i class="ti ti-chevron-down" [class.rotated]="!isLineSectionExpanded($index, 'priceGroups')"></i>
+                      <i class="ti ti-tags"></i>
+                      Price Groups
+                    </div>
+                    @if (isLineSectionExpanded($index, 'priceGroups')) {
+                    <div class="grn-price-groups-section mt-3">
+
+                      <div class="d-flex align-items-end gap-3 mb-3">
+                        <div class="grn-field-wrapper" style="flex: 1; min-width: 220px; max-width: 250px;">
+                          <label class="form-label">Apply Margin %</label>
+                          <div class="input-group">
+                            <input type="number" class="form-control text-end" [(ngModel)]="line.applyMarginPct"
+                              [ngModelOptions]="{ standalone: true }" [name]="'applyMargin_' + $index" min="0"
+                              step="0.01" placeholder="10" />
+                            <button type="button" class="btn btn-outline-secondary"
+                              (click)="applyMarginToAllGroups(line, line.applyMarginPct ?? 0)">
+                              <i class="ti ti-calculator me-1"></i>Apply to All
+                            </button>
+                          </div>
+                        </div>
+                        <div class="grn-price-groups-grid">
+                          @for (pg of priceGroups; track pg.id) {
+                          <div class="grn-price-group-item">
+                            <label class="form-label">{{ pg.name }}</label>
+                            <input type="number" class="form-control text-end"
+                              [ngModel]="getLinePriceForGroup(line, pg.id)"
+                              (ngModelChange)="setLinePriceForGroup(line, pg.id, $event)"
+                              [ngModelOptions]="{ standalone: true }" [name]="'price_' + $index + '_' + pg.id" min="0"
+                              step="0.01" placeholder="0.00" />
+                          </div>
+                          }
+                        </div>
+                      </div>
+
+                    </div>
+                    }
+                  </div>
+                </div>
+                }
+              </div>
+              <div class="grn-table-footer">
+                <button type="button" class="btn btn-outline-primary btn-sm" (click)="addLine()">
+                  <i class="ti ti-plus me-1"></i>Add Another Line
+                </button>
+              </div>
+              }
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 4: Quality Control -->
+        <div class="tab-pane fade" id="pane-quality" role="tabpanel" aria-labelledby="tab-quality">
+          <div class="card mb-4">
+            <div class="card-header">
+              <h5 class="card-title mb-0">Quality Control (Optional)</h5>
+            </div>
+            <div class="card-body">
+              <div class="row g-3">
+                <div class="col-md-2 col-6">
+                  <label class="form-label">Inspected By</label>
+                  <input type="text" class="form-control" formControlName="inspectedBy" />
+                </div>
+                <div class="col-md-2 col-6">
+                  <label class="form-label">Inspection Date</label>
+                  <input type="date" class="form-control" formControlName="inspectionDate" />
+                </div>
+                <div class="col-md-2 col-6">
+                  <label class="form-label">Damage Quantity</label>
+                  <input type="number" class="form-control" formControlName="damageQuantity" min="0" />
+                </div>
+                <div class="col-md-2 col-6">
+                  <label class="form-label">Rejected Quantity</label>
+                  <input type="number" class="form-control" formControlName="rejectedQuantity" min="0" />
+                </div>
+                <div class="col-md-3 col-6">
+                  <label class="form-label">Rejection Reason</label>
+                  <input type="text" class="form-control" formControlName="rejectionReason" />
+                </div>
+                <div class="col-md-2 col-6 d-flex align-items-end">
+                  <label class="checkboxs mb-0">
+                    <input type="checkbox" formControlName="returnToSupplier" />
+                    <span class="checkmarks"></span>
+                    Return to Supplier
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 5: Packaging & Logistics -->
+        <div class="tab-pane fade" id="pane-packaging" role="tabpanel" aria-labelledby="tab-packaging">
+          <div class="card mb-4">
+            <div class="card-header">
+              <h5 class="card-title mb-0">Packaging &amp; Logistics (Optional)</h5>
+            </div>
+            <div class="card-body">
+              <div class="row g-3">
+                <div class="col-md-2 col-6">
+                  <label class="form-label">Package Type</label>
+                  <mat-select class="custom-mat-select select w-100" formControlName="packageType">
+                    <mat-option value="Carton">Carton</mat-option>
+                    <mat-option value="Pallet">Pallet</mat-option>
+                    <mat-option value="Box">Box</mat-option>
+                  </mat-select>
+                </div>
+                <div class="col-md-2 col-6">
+                  <label class="form-label">Number of Packages</label>
+                  <input type="number" class="form-control" formControlName="numPackages" min="0" />
+                </div>
+                <div class="col-md-2 col-6">
+                  <label class="form-label">Gross Weight</label>
+                  <input type="number" class="form-control" formControlName="grossWeight" min="0" step="0.01" />
+                </div>
+                <div class="col-md-2 col-6">
+                  <label class="form-label">Volume (CBM)</label>
+                  <input type="number" class="form-control" formControlName="volumeCbm" min="0" step="0.01" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 6: Stock Impact -->
+        <div class="tab-pane fade" id="pane-stock-impact" role="tabpanel" aria-labelledby="tab-stock-impact">
+          <div class="card mb-4">
+            <div class="card-header">
+              <h5 class="card-title mb-0">Stock Impact Preview</h5>
+            </div>
+            <div class="card-body">
+              <p class="text-muted small mb-2">Before submission: Current Stock, Incoming Stock, Final Stock After GRN.
+              </p>
+              @if (grnLines.length > 0 && hasProductsWithDetails()) {
+              <div class="table-responsive">
+                <table class="table table-bordered table-sm">
+                  <thead class="table-light">
+                    <tr>
+                      <th>Product</th>
+                      <th class="text-end">Current Stock</th>
+                      <th class="text-end">Incoming</th>
+                      <th class="text-end">Final Stock</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (line of grnLines; track $index) {
+                    @if (line.productName || line.productCode) {
+                    <tr>
+                      <td>{{ line.productName || line.productCode || '—' }}</td>
+                      <td class="text-end">{{ getStockImpactForLine(line).current }}</td>
+                      <td class="text-end">{{ getStockImpactForLine(line).incoming }}</td>
+                      <td class="text-end fw-medium">{{ getStockImpactForLine(line).final }}</td>
+                    </tr>
+                    }
+                    }
+                  </tbody>
+                </table>
+              </div>
+              } @else {
+              <p class="text-muted small mb-0">Add products to see stock impact preview. Data will be loaded from API
+                when connected.</p>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab 3: Totals & Actions -->
+
+  <div class="card mb-4">
+    <div class="card-header">
+      <h5 class="card-title mb-0">Totals &amp; Summary</h5>
+    </div>
+    <div class="card-body">
+      <div class="row g-3 align-items-end">
+        <div class="col-md-2 col-6">
+          <label class="form-label">Sub Total</label>
+          <input type="text" class="form-control" [value]="subTotal | number : '1.2-2'" readonly />
+        </div>
+        <div class="col-md-2 col-6">
+          <label class="form-label">Discount Total</label>
+          <input type="text" class="form-control" [value]="discountTotal | number : '1.2-2'" readonly />
+        </div>
+        <div class="col-md-2 col-6">
+          <label class="form-label">Tax Total</label>
+          <input type="text" class="form-control" [value]="taxTotal | number : '1.2-2'" readonly />
+        </div>
+        <div class="col-md-2 col-6">
+          <label class="form-label">Freight / Transport</label>
+          <input type="number" class="form-control" formControlName="freightCharges" min="0" step="0.01" />
+        </div>
+        <div class="col-md-2 col-6">
+          <label class="form-label">Other Charges</label>
+          <input type="number" class="form-control" formControlName="otherCharges" min="0" step="0.01" />
+        </div>
+        <div class="col-md-2 col-6">
+          <label class="form-label fw-bold">Grand Total</label>
+          <input type="text" class="form-control fw-bold" [value]="grandTotal | number : '1.2-2'" readonly />
+        </div>
+        <div class="col-md-2 col-6">
+          <label class="form-label">Total Quantity</label>
+          <input type="text" class="form-control" [value]="totalQuantity" readonly />
+        </div>
+        <div class="col-md-2 col-6">
+          <label class="form-label">Total Line Items</label>
+          <input type="text" class="form-control" [value]="totalLineItems" readonly />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Actions §2.1 -->
+  <div class="d-flex flex-wrap gap-2 justify-content-between mb-4">
+    <button type="button" class="btn btn-outline-secondary" (click)="printOrExportPdf()"><i
+        class="ti ti-file-export me-1"></i>Print / Export PDF</button>
+    <div class="d-flex gap-2">
+      @if (canEdit) {
+      <button type="button" class="btn btn-outline-primary" (click)="saveDraft()">Save Draft</button>
+      <button type="button" class="btn btn-primary" (click)="submitGrn()">Submit GRN</button>
+      }
+      @if (canApprove) {
+      <button type="button" class="btn btn-success" (click)="approveGrn()">Approve GRN</button>
+      }
+      <button type="button" class="btn btn-outline-danger" (click)="cancelGrn()">Cancel GRN</button>
+    </div>
+
+  </div>
+</form>
+
+<!-- Product search modal -->
+<div class="modal fade" id="grnProductSearchModal" tabindex="-1" aria-labelledby="grnProductSearchModalLabel"
+  aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="grnProductSearchModalLabel"><i class="ti ti-search me-2"></i>Select product (Name /
+          Barcode / SKU)</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="card border-0 bg-light mb-3">
+          <div class="card-body">
+            <div class="row g-2">
+              <div class="col-md-3 col-6">
+                <label class="form-label mb-0">Product name</label>
+                <input type="text" class="form-control" [(ngModel)]="grnProductSearchQuery.name"
+                  [ngModelOptions]="{ standalone: true }" placeholder="Name" />
+              </div>
+              <div class="col-md-3 col-6">
+                <label class="form-label mb-0">SKU</label>
+                <input type="text" class="form-control" [(ngModel)]="grnProductSearchQuery.sku"
+                  [ngModelOptions]="{ standalone: true }" placeholder="SKU" />
+              </div>
+              <div class="col-md-3 col-6">
+                <label class="form-label mb-0">Category</label>
+                <input type="text" class="form-control" [(ngModel)]="grnProductSearchQuery.category"
+                  [ngModelOptions]="{ standalone: true }" placeholder="Category" />
+              </div>
+              <div class="col-md-3 col-6">
+                <label class="form-label mb-0">HS code</label>
+                <input type="text" class="form-control" [(ngModel)]="grnProductSearchQuery.hsCode"
+                  [ngModelOptions]="{ standalone: true }" placeholder="e.g. 8471.30" />
+              </div>
+              <div class="col-md-12">
+                <button type="button" class="btn btn-primary btn-sm" (click)="runGrnProductSearch()"><i
+                    class="ti ti-search me-1"></i>Search</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm ms-2"
+                  (click)="grnProductSearchResults = []; grnProductSearchQuery = { name: '', sku: '', category: '', hsCode: '' }">Clear</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="border rounded">
+          <div class="p-2 border-bottom bg-light small fw-medium">Results – click a row to select</div>
+          <div class="table-responsive" style="max-height: 280px;">
+            <table class="table table-hover table-sm mb-0">
+              <thead class="table-light sticky-top">
+                <tr>
+                  <th>Product name</th>
+                  <th>SKU</th>
+                  <th>Code</th>
+                  <th>Category</th>
+                  <th>Type</th>
+                  <th>Industry</th>
+                  <th class="text-end" style="width: 6rem;">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                @if (grnProductSearchResults.length === 0) {
+                <tr>
+                  <td colspan="7" class="text-center text-muted py-4">Use search filters and click Search.</td>
+                </tr>
+                } @else {
+                @for (p of grnProductSearchResults; track p.sku) {
+                <tr class="cursor-pointer grn-search-row" (click)="selectProductForGrnLine(p)">
+                  <td>{{ p.name }}</td>
+                  <td>{{ p.sku }}</td>
+                  <td>{{ p.productCode }}</td>
+                  <td>{{ p.category }}</td>
+                  <td>{{ p.productType }}</td>
+                  <td>{{ p.industryType }}</td>
+                  <td class="text-end">
+                    <button type="button" class="btn btn-sm btn-outline-primary"
+                      (click)="selectProductForGrnLine(p); $event.stopPropagation()">Select</button>
+                  </td>
+                </tr>
+                }
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,285 @@
+<div class="modal-header custom-modal-header">
+  <div class="page-title">
+    <h4>
+      @if (isApprovalMode) {
+        Approve Stock Request
+      } @else if (isEditMode) {
+        Edit Stock Request
+      } @else {
+        Create Stock Request
+      }
+    </h4>
+  </div>
+  <button type="button" class="btn-close" (click)="onCancel()" aria-label="Close"></button>
+</div>
+
+<form [formGroup]="form" (ngSubmit)="isApprovalMode ? onApprove() : onSubmit()">
+  <div class="modal-body">
+    <div class="row">
+      @if (!isApprovalMode) {
+        <!-- Request Type & Details -->
+        <div class="col-lg-6">
+          <div class="mb-3">
+            <label class="form-label">Request Type <span class="text-danger ms-1">*</span></label>
+            <mat-select formControlName="requestType" class="custom-mat-select select">
+              <mat-option value="">Select Type</mat-option>
+              <mat-option value="stock-request">Stock Request</mat-option>
+              <mat-option value="incoming-request">Incoming Request</mat-option>
+            </mat-select>
+            @if (form.get('requestType')?.hasError('required') && form.get('requestType')?.touched) {
+            <small class="text-danger">Request type is required</small>
+            }
+          </div>
+        </div>
+
+        <div class="col-lg-6">
+          <div class="mb-3">
+            <label class="form-label">Reference Number <span class="text-danger ms-1">*</span></label>
+            <input type="text" class="form-control" formControlName="refNumber" placeholder="Enter reference number">
+            @if (form.get('refNumber')?.hasError('required') && form.get('refNumber')?.touched) {
+            <small class="text-danger">Reference number is required</small>
+            }
+          </div>
+        </div>
+
+        <!-- Request From Section -->
+        <div class="col-lg-6">
+          <div class="mb-3">
+            <label class="form-label">Request From Branch <span class="text-danger ms-1">*</span></label>
+            <mat-select formControlName="requestFromBranch" class="custom-mat-select select">
+              <mat-option value="">Select Branch</mat-option>
+              @for (branch of branchOptions; track branch) {
+              <mat-option [value]="branch">{{ branch }}</mat-option>
+              }
+            </mat-select>
+            @if (form.get('requestFromBranch')?.hasError('required') && form.get('requestFromBranch')?.touched) {
+            <small class="text-danger">Branch is required</small>
+            }
+          </div>
+        </div>
+
+        <div class="col-lg-6">
+          <div class="mb-3">
+            <label class="form-label">Request From Warehouse <span class="text-danger ms-1">*</span></label>
+            <mat-select formControlName="requestFromWarehouse" class="custom-mat-select select">
+              <mat-option value="">Select Warehouse</mat-option>
+              @for (warehouse of warehouseOptions; track warehouse) {
+              <mat-option [value]="warehouse">{{ warehouse }}</mat-option>
+              }
+            </mat-select>
+            @if (form.get('requestFromWarehouse')?.hasError('required') && form.get('requestFromWarehouse')?.touched) {
+            <small class="text-danger">Warehouse is required</small>
+            }
+          </div>
+        </div>
+
+        <!-- Request To Section -->
+        <div class="col-lg-6">
+          <div class="mb-3">
+            <label class="form-label">Request To Branch <span class="text-danger ms-1">*</span></label>
+            <mat-select formControlName="requestToBranch" class="custom-mat-select select">
+              <mat-option value="">Select Branch</mat-option>
+              @for (branch of branchOptions; track branch) {
+              <mat-option [value]="branch">{{ branch }}</mat-option>
+              }
+            </mat-select>
+            @if (form.get('requestToBranch')?.hasError('required') && form.get('requestToBranch')?.touched) {
+            <small class="text-danger">Branch is required</small>
+            }
+          </div>
+        </div>
+
+        <div class="col-lg-6">
+          <div class="mb-3">
+            <label class="form-label">Request To Warehouse <span class="text-danger ms-1">*</span></label>
+            <mat-select formControlName="requestToWarehouse" class="custom-mat-select select">
+              <mat-option value="">Select Warehouse</mat-option>
+              @for (warehouse of warehouseOptions; track warehouse) {
+              <mat-option [value]="warehouse">{{ warehouse }}</mat-option>
+              }
+            </mat-select>
+            @if (form.get('requestToWarehouse')?.hasError('required') && form.get('requestToWarehouse')?.touched) {
+            <small class="text-danger">Warehouse is required</small>
+            }
+          </div>
+        </div>
+
+        <!-- Reason -->
+        <div class="col-lg-12">
+          <div class="mb-3">
+            <label class="form-label">Reason <span class="text-danger ms-1">*</span></label>
+            <mat-select formControlName="reason" class="custom-mat-select select">
+              <mat-option value="">Select Reason</mat-option>
+              @for (reason of reasonOptions; track reason) {
+              <mat-option [value]="reason">{{ reason }}</mat-option>
+              }
+            </mat-select>
+            @if (form.get('reason')?.hasError('required') && form.get('reason')?.touched) {
+            <small class="text-danger">Reason is required</small>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- Products Section -->
+      <div class="col-lg-12">
+        <div class="mb-3">
+          <label class="form-label">Products <span class="text-danger ms-1">*</span></label>
+          <div class="table-responsive">
+            <table class="table table-sm">
+              <thead class="table-light">
+                <tr>
+                  @if (!isApprovalMode) {
+                    <th>Product SKU</th>
+                    <th>Product Name</th>
+                    <th>Batch/Lot</th>
+                    <th>UOM</th>
+                  }
+                  <th>Requested Qty</th>
+                  @if (isApprovalMode) {
+                    <th>Approved Qty</th>
+                  } @else {
+                    <th>Cost</th>
+                    <th>Price Group</th>
+                    <th>Price</th>
+                  }
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody formArrayName="products">
+                @for (product of productsArray.controls; track $index; let i = $index) {
+                <tr [formGroupName]="i">
+                  @if (!isApprovalMode) {
+                    <td>
+                      <mat-select formControlName="productSku" class="custom-mat-select select form-control-sm">
+                        <mat-option value="">Select</mat-option>
+                        @for (sku of productSkuOptions; track sku) {
+                        <mat-option [value]="sku">{{ sku }}</mat-option>
+                        }
+                      </mat-select>
+                    </td>
+                    <td>
+                      <mat-select formControlName="productName" class="custom-mat-select select form-control-sm">
+                        <mat-option value="">Select</mat-option>
+                        @for (name of productNameOptions; track name) {
+                        <mat-option [value]="name">{{ name }}</mat-option>
+                        }
+                      </mat-select>
+                    </td>
+                    <td>
+                      <mat-select formControlName="batchLot" class="custom-mat-select select form-control-sm">
+                        <mat-option value="">Select</mat-option>
+                        @for (batch of batchLotOptions; track batch) {
+                        <mat-option [value]="batch">{{ batch }}</mat-option>
+                        }
+                      </mat-select>
+                    </td>
+                    <td>
+                      <mat-select formControlName="uom" class="custom-mat-select select form-control-sm">
+                        <mat-option value="">Select</mat-option>
+                        @for (uom of uomOptions; track uom) {
+                        <mat-option [value]="uom">{{ uom }}</mat-option>
+                        }
+                      </mat-select>
+                    </td>
+                  }
+                  <td>
+                    <input type="number" class="form-control form-control-sm" formControlName="requestedQty" (change)="!isApprovalMode && calculateTotals()" [readonly]="isApprovalMode">
+                  </td>
+                  @if (isApprovalMode) {
+                    <td>
+                      <input type="number" class="form-control form-control-sm" formControlName="approvedQty" (change)="calculateApprovalTotals()">
+                    </td>
+                  } @else {
+                    <td>
+                      <input type="number" class="form-control form-control-sm" formControlName="cost" (change)="calculateTotals()">
+                    </td>
+                    <td>
+                      <mat-select formControlName="priceGroup" class="custom-mat-select select form-control-sm">
+                        @for (group of priceGroupOptions; track group) {
+                        <mat-option [value]="group">{{ group }}</mat-option>
+                        }
+                      </mat-select>
+                    </td>
+                    <td>
+                      <input type="number" class="form-control form-control-sm" formControlName="price" (change)="calculateTotals()">
+                    </td>
+                  }
+                  <td>
+                    @if (!isApprovalMode) {
+                      <button type="button" class="btn btn-sm btn-danger" (click)="removeProduct(i)" [disabled]="productsArray.length === 1">
+                        <i class="feather icon-trash-2"></i>
+                      </button>
+                    }
+                  </td>
+                </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          @if (!isApprovalMode) {
+            <button type="button" class="btn btn-sm btn-secondary mt-2" (click)="addProduct()">
+              <i class="feather icon-plus"></i> Add Product
+            </button>
+          }
+        </div>
+      </div>
+
+      <!-- Totals Section -->
+      <div class="col-lg-12">
+        <div class="row">
+          @if (!isApprovalMode) {
+            <div class="col-lg-3">
+              <div class="mb-3">
+                <label class="form-label">Total Requested Qty</label>
+                <div class="form-control bg-light">{{ totalRequestedQty }}</div>
+              </div>
+            </div>
+            <div class="col-lg-3">
+              <div class="mb-3">
+                <label class="form-label">Total Cost</label>
+                <div class="form-control bg-light">{{ totalCost | currency }}</div>
+              </div>
+            </div>
+            <div class="col-lg-3">
+              <div class="mb-3">
+                <label class="form-label">Total Price</label>
+                <div class="form-control bg-light">{{ totalPrice | currency }}</div>
+              </div>
+            </div>
+            <div class="col-lg-3">
+              <div class="mb-3">
+                <label class="form-label">No. of Products</label>
+                <div class="form-control bg-light">{{ productsArray.length }}</div>
+              </div>
+            </div>
+          } @else {
+            <div class="col-lg-6">
+              <div class="mb-3">
+                <label class="form-label">Total Requested Qty</label>
+                <div class="form-control bg-light">{{ totalRequestedQty }}</div>
+              </div>
+            </div>
+            <div class="col-lg-6">
+              <div class="mb-3">
+                <label class="form-label">Total Approved Qty</label>
+                <div class="form-control bg-light">{{ totalApprovedQty }}</div>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-footer">
+    <button type="button" class="btn btn-secondary me-2" (click)="onCancel()">Cancel</button>
+    @if (isApprovalMode) {
+      <button type="submit" class="btn btn-primary">Approve Request</button>
+    } @else {
+      <button type="submit" class="btn btn-primary" [disabled]="form.invalid">
+        {{ isEditMode ? 'Update Request' : 'Create Request' }}
+      </button>
+    }
+  </div>
+</form>

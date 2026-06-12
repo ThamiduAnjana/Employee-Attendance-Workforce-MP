@@ -1,0 +1,182 @@
+<div class="page-header">
+  <div class="add-item d-flex">
+    <div class="page-title">
+      <h4>Brand</h4>
+      <h6>Manage your brands</h6>
+    </div>
+  </div>
+  <ul class="table-top-head">
+    <li>
+      <a data-bs-toggle="tooltip" data-bs-placement="top" title="Pdf" matTooltip="Pdf" matTooltipPosition="above"><img
+          src="assets/img/icons/pdf.svg" alt="img" /></a>
+    </li>
+    <li>
+      <a data-bs-toggle="tooltip" data-bs-placement="top" title="Excel" matTooltip="Excel"
+        matTooltipPosition="above"><img src="assets/img/icons/excel.svg" alt="img" /></a>
+    </li>
+    <li>
+      <a (click)="refreshData()" data-bs-toggle="tooltip" data-bs-placement="top" title="Refresh" matTooltip="Refresh"
+        matTooltipPosition="above"><i class="ti ti-refresh"></i></a>
+    </li>
+    <li>
+      <a (click)="toggleCollapse()" [class.active]="isCollapsed" data-bs-toggle="tooltip" data-bs-placement="top"
+        title="Collapse" matTooltip="Collapse" matTooltipPosition="above" id="collapse-header"> @if (!isCollapsed) {
+        <i class="ti ti-chevron-up"></i>
+        }
+        @if (isCollapsed) {
+        <i class="ti ti-chevron-up"></i>
+        }</a>
+    </li>
+  </ul>
+  <div class="page-btn">
+    <a href="javascript:void(0);" class="btn btn-primary" (click)="addBrand()"><i
+        class="ti ti-circle-plus me-2"></i>Add Brand</a>
+  </div>
+</div>
+
+<!-- Loading indicator -->
+@if (loading$ | async) {
+<div class="text-center py-4">
+  <div class="spinner-border text-primary" role="status">
+    <span class="visually-hidden">Loading...</span>
+  </div>
+</div>
+}
+
+<!-- Error message -->
+@if (error$ | async; as error) {
+<div class="alert alert-danger" role="alert">
+  {{ error }}
+</div>
+}
+
+<!-- /product list -->
+<div class="card table-list-card">
+  <div class="card-header d-flex align-items-center justify-content-between flex-wrap row-gap-3">
+    <div class="search-set">
+      <div class="search-input">
+        <a href="javascript:void(0);" class="btn btn-searchset"><i class="feather icon-search feather-search"></i></a>
+        <div class="dataTables_filter">
+          <label>
+            <input [(ngModel)]="searchDataValue" [ngModelOptions]="{standalone: true}"
+              (ngModelChange)="searchData(searchDataValue)" type="search" class="form-control" placeholder="Search" />
+          </label>
+        </div>
+      </div>
+    </div>
+    <div class="d-flex table-dropdown my-xl-auto right-content align-items-center flex-wrap row-gap-3">
+
+
+      <div class="dropdown me-2">
+        <a href="javascript:void(0);" class="dropdown-toggle btn btn-white btn-md d-inline-flex align-items-center"
+          data-bs-toggle="dropdown">
+          Status
+        </a>
+        <ul class="dropdown-menu  dropdown-menu-end p-3">
+          <li>
+            <a href="javascript:void(0);" class="dropdown-item rounded-1">Active</a>
+          </li>
+          <li>
+            <a href="javascript:void(0);" class="dropdown-item rounded-1">Inactive</a>
+          </li>
+        </ul>
+      </div>
+      <div class="dropdown">
+        <a href="javascript:void(0);" class="dropdown-toggle btn btn-white btn-md d-inline-flex align-items-center"
+          data-bs-toggle="dropdown">
+          Sort By : Last 7 Days
+        </a>
+        <ul class="dropdown-menu  dropdown-menu-end p-3">
+          <li>
+            <a href="javascript:void(0);" class="dropdown-item rounded-1">Recently Added</a>
+          </li>
+          <li>
+            <a href="javascript:void(0);" class="dropdown-item rounded-1">Ascending</a>
+          </li>
+          <li>
+            <a href="javascript:void(0);" class="dropdown-item rounded-1">Desending</a>
+          </li>
+          <li>
+            <a href="javascript:void(0);" class="dropdown-item rounded-1">Last Month</a>
+          </li>
+          <li>
+            <a href="javascript:void(0);" class="dropdown-item rounded-1">Last 7 Days</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="table-responsive brand-table">
+      <table class="table datatable " (matSortChange)="sortData($event)" matSort matSortActive="name"
+        matSortDirection="asc" matSortDisableClear>
+        <thead class="thead-light">
+          <tr>
+            <th class="no-sort">
+              <label class="checkboxs" (click)="selectAll(initChecked)">
+                <input type="checkbox" id="select-all" [(ngModel)]="initChecked" />
+                <span class="checkmarks"></span>
+              </label>
+            </th>
+            <th mat-sort-header="code">Code</th>
+            <th mat-sort-header="name">Brand</th>
+            <th mat-sort-header="description">Description</th>
+            <th mat-sort-header="createdAt">Created On</th>
+            <th mat-sort-header="status">Status</th>
+            <th class="no-sort">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (data of tableData; track data.id) {
+          <tr>
+            <td>
+              <label class="checkboxs">
+                <input type="checkbox" [(ngModel)]="data.isSelected" />
+                <span class="checkmarks"></span>
+              </label>
+            </td>
+            <td>{{ data.code }}</td>
+            <td>
+              <div class="d-flex align-items-center">
+                @if (data.imageUrl) {
+                <a href="javascript:void(0);" class="avatar avatar-md bg-light-900 p-1 me-2">
+                  <img class="object-fit-contain" [src]="data.imageUrl" alt="img">
+                </a>
+                }
+                <a href="javascript:void(0);">{{ data.name }}</a>
+              </div>
+            </td>
+            <td>{{ data.description }}</td>
+            <td>{{ data.createdAt | date:'mediumDate' }}</td>
+            <td>
+              <span class="badge table-badge fw-medium fs-10"
+                [ngClass]="data.status === 'active' ? 'bg-success' : 'bg-danger'">
+                {{ data.status }}
+              </span>
+            </td>
+            <td class="action-table-data">
+              <div class="edit-delete-action">
+                <a class="me-2 p-2" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#edit-brand"
+                  (click)="onEditBrand(data)">
+                  <i class="feather icon-edit feather-edit"></i>
+                </a>
+                <a class=" p-2" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#delete-modal"
+                  (click)="onDeleteBrand(data)">
+                  <i class="feather icon-trash-2 feather-trash-2"></i>
+                </a>
+              </div>
+            </td>
+          </tr>
+          }
+          @if (tableData.length === 0) {
+          <tr>
+            <td colspan="7" class="text-center"> No matching records found </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <app-custom-pagination></app-custom-pagination>
+  </div>
+</div>
+<!-- /product list -->

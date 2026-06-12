@@ -1,0 +1,1916 @@
+<div class="page-header">
+  <div class="add-item d-flex">
+    <div class="page-title">
+      <h4>Create Product</h4>
+      <h6>Add new product (Industry, type, pricing, inventory)</h6>
+    </div>
+  </div>
+  <ul class="table-top-head">
+    <li>
+      <a data-bs-toggle="tooltip" data-bs-placement="top" matTooltip="Refresh" matTooltipPosition="above"><i
+          class="ti ti-refresh"></i></a>
+    </li>
+    <li>
+      <a (click)="toggleCollapse()" [class.active]="isCollapsed" data-bs-toggle="tooltip" data-bs-placement="top"
+        title="Collapse" id="collapse-header" matTooltip="Collapse">
+        @if (!isCollapsed) { <i class="ti ti-chevron-up"></i> }
+        @if (isCollapsed) { <i class="ti ti-chevron-up"></i> }
+      </a>
+    </li>
+    <li>
+      <div class="page-btn mt-0">
+        <a [routerLink]="routes.productList" class="btn btn-secondary w-100">
+          <i class="feather icon-arrow-left me-2"></i>Back to Product List
+        </a>
+      </div>
+    </li>
+  </ul>
+</div>
+<form class="add-product-form" [formGroup]="productForm">
+  <div class="add-product">
+    <!-- Tabs (spec) -->
+    <div class="card mb-4">
+      <div class="card-body">
+        <ul class="nav nav-tabs mb-3" id="productTabs" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button type="button" class="nav-link active" id="tab-general" data-bs-toggle="tab"
+              data-bs-target="#pane-general" role="tab" aria-controls="pane-general" aria-selected="true">General
+              Info</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button type="button" class="nav-link" id="tab-pricing" data-bs-toggle="tab" data-bs-target="#pane-pricing"
+              role="tab" aria-controls="pane-pricing" aria-selected="false">Pricing</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button type="button" class="nav-link" id="tab-inventory" data-bs-toggle="tab"
+              data-bs-target="#pane-inventory" role="tab" aria-controls="pane-inventory"
+              aria-selected="false">Inventory</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button type="button" class="nav-link" id="tab-uom" data-bs-toggle="tab" data-bs-target="#pane-uom"
+              role="tab" aria-controls="pane-uom" aria-selected="false">Units (UOM)</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button type="button" class="nav-link" id="tab-variants" data-bs-toggle="tab"
+              data-bs-target="#pane-variants" role="tab" aria-controls="pane-variants"
+              aria-selected="false">Variants</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button type="button" class="nav-link" id="tab-combo" data-bs-toggle="tab" data-bs-target="#pane-combo"
+              role="tab" aria-controls="pane-combo" aria-selected="false">Combo / Recipe</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button type="button" class="nav-link" id="tab-extras" data-bs-toggle="tab" data-bs-target="#pane-extras"
+              role="tab" aria-controls="pane-extras" aria-selected="false">Product Extras</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button type="button" class="nav-link" id="tab-tax" data-bs-toggle="tab" data-bs-target="#pane-tax"
+              role="tab" aria-controls="pane-tax" aria-selected="false">Tax &amp; Discount</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button type="button" class="nav-link" id="tab-batch" data-bs-toggle="tab" data-bs-target="#pane-batch"
+              role="tab" aria-controls="pane-batch" aria-selected="false">Batch &amp; Serial</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button type="button" class="nav-link" id="tab-locations" data-bs-toggle="tab"
+              data-bs-target="#pane-locations" role="tab" aria-controls="pane-locations"
+              aria-selected="false">Branches</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button type="button" class="nav-link" id="tab-images" data-bs-toggle="tab" data-bs-target="#pane-images"
+              role="tab" aria-controls="pane-images" aria-selected="false">Images &amp; Barcode</button>
+          </li>
+        </ul>
+
+        <div class="tab-content" id="productTabsContent">
+          <!-- General Info -->
+          <div class="tab-pane fade show active" id="pane-general" role="tabpanel" aria-labelledby="tab-general">
+            <div class="card mb-4">
+              <div class="card-header">
+                <h5 class="card-title mb-0">General Info</h5>
+              </div>
+              <div class="card-body">
+                <div formGroupName="generalInfo">
+                <div class="row g-3">
+                  <div class="col-md-3 col-sm-6 col-12">
+                    <div class="mb-3">
+                      <label class="form-label">Product Name<span class="text-danger ms-1">*</span></label>
+                      <div class="input-group product-name-autocomplete">
+                        <input type="text" class="form-control" formControlName="name" list="productNameSuggestions"
+                          placeholder="Type or select product" autocomplete="off" />
+                        <datalist id="productNameSuggestions">
+                          @for (s of productSuggestions; track s) {
+                          <option [value]="s"></option>
+                          }
+                        </datalist>
+                        <button type="button" class="btn btn-outline-secondary" data-bs-toggle="modal"
+                          data-bs-target="#productAdvancedSearchModal" (click)="openAdvancedSearchModal()"
+                          title="Advanced search" aria-label="Advanced search">
+                          <i class="ti ti-search"></i>
+                        </button>
+                      </div>
+                      @if (generalInfoForm.get('name')?.invalid && generalInfoForm.get('name')?.touched) {
+                      <small class="text-danger">Product name is required.</small>
+                      }
+                    </div>
+                  </div>
+                  <div class="col-xl-2 col-md-2 col-12">
+                    <label class="form-label">Industry Type<span class="text-danger ms-1">*</span></label>
+                    <mat-select class="custom-mat-select select" placeholder="Select" formControlName="industryTypeId"
+                      (selectionChange)="onIndustryTypeChange($event.value)">
+                      @for (opt of ProductEnum.industryTypeOptions; track opt.value) {
+                      <mat-option [value]="opt.value">{{ opt.industryType }}</mat-option>
+                      }
+                    </mat-select>
+                    @if (generalInfoForm.get('industryTypeId')?.invalid && generalInfoForm.get('industryTypeId')?.touched) {
+                    <small class="text-danger">Industry type is required.</small>
+                    }
+                  </div>
+                  <div class="col-xl-2 col-md-2 col-12">
+                    <label class="form-label">Product Type<span class="text-danger ms-1">*</span></label>
+                    <mat-select class="custom-mat-select select" placeholder="Select" formControlName="productTypeId"
+                      (selectionChange)="onProductTypeChange($event.value)">
+                      @for (opt of ProductEnum.productTypeOptions; track opt.value) {
+                      <mat-option [value]="opt.value">{{ opt.label }}</mat-option>
+                      }
+                    </mat-select>
+                    @if (generalInfoForm.get('productTypeId')?.invalid && generalInfoForm.get('productTypeId')?.touched) {
+                    <small class="text-danger">Product type is required.</small>
+                    }
+                  </div>
+                  <div class="col-md-2 col-sm-6 col-12">
+                    <div class="mb-3">
+                      <label class="form-label">Other Name</label>
+                      <input type="text" class="form-control" formControlName="subName" placeholder="Secondary or short name" />
+                    </div>
+                  </div>
+                  <div class="col-md-2 col-sm-6 col-12">
+                    <div class="mb-3">
+                      <label class="form-label">Slug<span class="text-danger ms-1">*</span></label>
+                      <input type="text" class="form-control" formControlName="slug" />
+                      @if (generalInfoForm.get('slug')?.invalid && generalInfoForm.get('slug')?.touched) {
+                      <small class="text-danger">Slug is required.</small>
+                      }
+                    </div>
+                  </div>
+                  <div class="col-md-1 col-sm-6 col-12">
+                    <div class="mb-3">
+                      <label class="form-label">HS code</label>
+                      <input type="text" class="form-control" formControlName="hsCode" placeholder="e.g. 8471.30" />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="row g-3">
+                  <div class="col-md-3 col-sm-6 col-12">
+                    <div class="mb-3 list position-relative">
+                      <label class="form-label">SKU<span class="text-danger ms-1">*</span></label>
+                      <input type="text" class="form-control list" formControlName="sku" />
+                      <button type="button" class="btn btn-primaryadd">Generate</button>
+                      @if (generalInfoForm.get('sku')?.invalid && generalInfoForm.get('sku')?.touched) {
+                      <small class="text-danger">SKU is required.</small>
+                      }
+                    </div>
+                  </div>
+
+                  <div class="col-md-3 col-sm-6 col-12">
+                    <div class="mb-3">
+                      <div class="add-newplus">
+                        <label class="form-label">Category (Multiple) <span class="text-danger ms-1">*</span></label>
+                        <a href="javascript:void(0);" (click)="openAddCategoryModal()"><i
+                            data-feather="plus-circle" class="plus-down-add"></i><span>Add New</span></a>
+                      </div>
+                      <mat-select class="custom-mat-select select" placeholder="Select" multiple formControlName="productCategories">
+                        @for (c of productCategories; track c.id) {
+                        <mat-option [value]="c.id">{{ c.name }}</mat-option>
+                        }
+                      </mat-select>
+                      @if (generalInfoForm.get('productCategories')?.invalid && generalInfoForm.get('productCategories')?.touched) {
+                      <small class="text-danger">At least one category is required.</small>
+                      }
+                    </div>
+                  </div>
+                  <div class="col-md-2 col-sm-6 col-12">
+                    <div class="mb-3">
+                      <div class="add-newplus">
+                        <label class="form-label">Brand<span class="text-danger ms-1">*</span></label>
+                        <a href="javascript:void(0);" (click)="openAddBrandModal()"><i
+                            data-feather="plus-circle" class="plus-down-add"></i><span>Add New</span></a>
+                      </div>
+                      <mat-select class="custom-mat-select select" placeholder="Select" formControlName="productBrand">
+                        @for (b of productBrands; track b.id) {
+                        <mat-option [value]="b.id">{{ b.name }}</mat-option>
+                        }
+                      </mat-select>
+                      @if (generalInfoForm.get('productBrand')?.invalid && generalInfoForm.get('productBrand')?.touched) {
+                      <small class="text-danger">Brand is required.</small>
+                      }
+                    </div>
+                  </div>
+                  <div class="col-md-2 col-sm-6 col-12">
+                    <div class="mb-3">
+                      <label class="form-label">Selling Type<span class="text-danger ms-1">*</span></label>
+                      <mat-select class="custom-mat-select select" placeholder="Select" formControlName="sellingType">
+                        <mat-option value="online">Online</mat-option>
+                        <mat-option value="pos">POS</mat-option>
+                      </mat-select>
+                      @if (generalInfoForm.get('sellingType')?.invalid && generalInfoForm.get('sellingType')?.touched) {
+                      <small class="text-danger">Selling type is required.</small>
+                      }
+                    </div>
+                  </div>
+                  <div class="col-md-2 col-sm-6 col-12">
+                    <div class="mb-3">
+                      <label class="form-label">Status</label>
+                      <mat-select class="custom-mat-select select" placeholder="Active" formControlName="status">
+                        <mat-option value="active">Active</mat-option>
+                        <mat-option value="inactive">Inactive</mat-option>
+                      </mat-select>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Industry-specific fields (spec) -->
+                @if (isPharmacy) {
+                <div class="row g-3">
+                  <div class="col-md-3 col-sm-6 col-12">
+                    <div class="mb-3">
+                      <label class="form-label">Drug Type</label>
+                      <mat-select class="custom-mat-select select" placeholder="Select" formControlName="drugType">
+                        <mat-option value="otc">OTC</mat-option>
+                        <mat-option value="prescription">Prescription</mat-option>
+                      </mat-select>
+                    </div>
+                  </div>
+                  <div class="col-md-3 col-sm-6 col-12">
+                    <div class="mb-3">
+                      <label class="form-label">Salt Composition</label>
+                      <mat-select class="custom-mat-select select w-100" placeholder="Select"
+                        formControlName="saltComposition">
+                        @for (opt of ProductEnum.saltCompositionOptions; track opt.value) {
+                        <mat-option [value]="opt.key">{{ opt.saltComposition }}</mat-option>
+                        }
+                      </mat-select>
+                    </div>
+                  </div>
+                  <div class="col-md-3 col-sm-6 col-12">
+                    <div class="mb-3">
+                      <label class="form-label">Storage Condition</label>
+                      <mat-select class="custom-mat-select select w-100" placeholder="Select"
+                        formControlName="storageCondition">
+                        @for (opt of ProductEnum.storageConditionOptions; track opt.value) {
+                        <mat-option [value]="opt.key">{{ opt.storageCondition }}</mat-option>
+                        }
+                      </mat-select>
+                    </div>
+                  </div>
+                </div>
+                }
+
+                @if (isRestaurant) {
+                <div class="row">
+                  <div class="col-sm-2 col-12">
+                    <div class="mb-3">
+                      <label class="form-label">Preparation Time (mins)</label>
+                      <input type="number" class="form-control" formControlName="preparationTime" />
+                    </div>
+                  </div>
+                  <div class="col-sm-3 col-12 d-flex align-items-end">
+                    <label class="checkboxs mb-3">
+                      <input type="checkbox" formControlName="isAllergen" />
+                      <span class="checkmarks"></span>
+                      Is Allergen
+                    </label>
+                  </div>
+                </div>
+                @if (productType === 'variant') {
+                <div class="row mb-3">
+                  <div class="col-12">
+                    <label class="checkboxs">
+                      <input type="checkbox" formControlName="recipeVariation" />
+                      <span class="checkmarks"></span>
+                      Recipe variation (variable item has recipe per variation)
+                    </label>
+                  </div>
+                </div>
+                }
+                }
+
+                @if (isHardwareOrSpareParts) {
+                <div class="row g-3">
+                  <div class="col-md-3 col-sm-6 col-12">
+                    <div class="mb-3">
+                      <label class="form-label">Part Number</label>
+                      <input type="text" class="form-control" formControlName="partNumber" />
+                    </div>
+                  </div>
+                  <div class="col-md-3 col-sm-6 col-12">
+                    <div class="mb-3">
+                      <label class="form-label">Compatibility Info</label>
+                      <input type="text" class="form-control" formControlName="compatibilityInfo" />
+                    </div>
+                  </div>
+                  <div class="col-md-2 col-sm-6 col-12">
+                    <div class="mb-3">
+                      <label class="form-label">Warranty Period (months)</label>
+                      <input type="number" class="form-control" formControlName="warrantyPeriodMonths" />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Hardware: Length & Fraction Handling spec (base unit in Units tab) -->
+                <div class="row g-3">
+                  <div class="col-12">
+                    <h6 class="mb-2">Length &amp; Thickness handling</h6>
+                    <p class="text-muted small mb-2">Stock in base unit (smallest measurable). Set <strong>Base
+                        Unit</strong> in the <strong>Units (UOM)</strong> tab (e.g. meter, foot).</p>
+                  </div>
+                  <div class="col-12">
+                    <div class="p-3 bg-light rounded d-flex flex-wrap align-items-center gap-3 border">
+                      <label class="checkboxs mb-0">
+                        <input
+                          type="radio"
+                          name="lengthHandlingMode"
+                          value="default"
+                          formControlName="lengthHandlingMode"
+                        />
+                        <span class="checkmarks"></span>
+                        Default
+                      </label>
+                      <label class="checkboxs mb-0">
+                        <input
+                          type="radio"
+                          name="lengthHandlingMode"
+                          value="length"
+                          formControlName="lengthHandlingMode"
+                        />
+                        <span class="checkmarks"></span>
+                        Is Length based (Meter, Feet)
+                      </label>
+                      <label class="checkboxs mb-0">
+                        <input
+                          type="radio"
+                          name="lengthHandlingMode"
+                          value="thickness"
+                          formControlName="lengthHandlingMode"
+                        />
+                        <span class="checkmarks"></span>
+                        Is Thickness based (mm, cm, inch)
+                      </label>
+                    </div>
+                  </div>
+                  <div class="col-md-3 col-sm-6 col-12">
+                    <div class="mb-3">
+                      <label class="form-label">Precision (decimal places)</label>
+                      <input type="number" class="form-control" min="0" max="6" formControlName="lengthPrecision"
+                        placeholder="e.g. 2 or 3" />
+                    </div>
+                  </div>
+                  <div class="col-md-3 col-sm-6 col-12">
+                    <div class="mb-3">
+                      <label class="form-label">Rounding method</label>
+                      <mat-select class="custom-mat-select select w-100" formControlName="lengthRoundingMethod">
+                        <mat-option value="round">Round</mat-option>
+                        <mat-option value="floor">Floor</mat-option>
+                        <mat-option value="ceil">Ceil</mat-option>
+                      </mat-select>
+                    </div>
+                  </div>
+                </div>
+                }
+
+
+
+
+
+                <div class="row mb-3">
+                  <div class="col-12">
+                    <div class="p-3 bg-light rounded d-flex flex-wrap align-items-center gap-3 border">
+                      <label class="checkboxs mb-0">
+                        <input type="checkbox" formControlName="fastMoving" />
+                        <span class="checkmarks"></span>
+                        Fast moving
+                      </label>
+                      <label class="checkboxs mb-0">
+                        <input type="checkbox" formControlName="showInMainMenu" />
+                        <span class="checkmarks"></span>
+                        Show in main menu
+                      </label>
+                      <label class="checkboxs mb-0">
+                        <input type="checkbox" formControlName="notForSale" />
+                        <span class="checkmarks"></span>
+                        Not for sale
+                      </label>
+                    </div>
+                  </div>
+                </div>
+
+
+                <!-- Editor -->
+                <div class="row">
+                  <div class="col-12">
+                    <div class="summer-description-box">
+                      <label class="form-label">Description</label>
+                      <ngx-editor [editor]="editor">
+                        <ngx-editor-menu [editor]="editor" [toolbar]="toolbar"> </ngx-editor-menu>
+                      </ngx-editor>
+                      <p class="fs-11 mt-1">Maximum 150 Words</p>
+                    </div>
+                  </div>
+                </div>
+                <!-- /Editor -->
+
+                <div class="row mb-3 mt-2">
+                  <div class="col-sm-3 col-12">
+                    <div class="mb-3">
+                      <label class="form-label">Employee Commission (product-wise)</label>
+                      <mat-select class="custom-mat-select select w-100" formControlName="employeeCommissionType">
+                        <mat-option value="amount">Amount</mat-option>
+                        <mat-option value="percentage">Percentage</mat-option>
+                      </mat-select>
+                    </div>
+                  </div>
+                  <div class="col-sm-2 col-12">
+                    <div class="mb-3">
+                      <label class="form-label">Commission Value</label>
+                      <input type="number" class="form-control" min="0"
+                        [step]="generalInfoForm.get('employeeCommissionType')?.value === 'percentage' ? 0.01 : 0.01"
+                        formControlName="employeeCommissionValue"
+                        [placeholder]="generalInfoForm.get('employeeCommissionType')?.value === 'percentage' ? 'e.g. 5' : 'e.g. 10.00'" />
+                    </div>
+                  </div>
+                </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Pricing (spec §6: grid with add/remove rows) -->
+          <div class="tab-pane fade" id="pane-pricing" role="tabpanel" aria-labelledby="tab-pricing">
+            <div class="card mb-4">
+              <div class="card-header">
+                <h5 class="card-title mb-0">Pricing</h5>
+              </div>
+              <div class="card-body">
+                <div formGroupName="pricing" class="row g-3 mb-3">
+                  <div class="col-md-3 col-sm-6 col-12">
+                    <label class="form-label">Default price</label>
+                    <input type="number" class="form-control" min="0" step="0.01" formControlName="price" />
+                  </div>
+                  <div class="col-md-3 col-sm-6 col-12">
+                    <label class="form-label">Default discount</label>
+                    <input type="number" class="form-control" min="0" step="0.01" formControlName="discount" />
+                  </div>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <span class="text-muted small">Price must be &gt; 0; Min Qty ≤ Max Qty</span>
+                  <button type="button" class="btn btn-sm btn-primary" (click)="addPricingRow()">
+                    <i class="ti ti-plus me-1"></i>Add Row
+                  </button>
+                </div>
+                <div class="table-responsive">
+                  <table class="table table-bordered align-middle">
+                    <thead class="table-light">
+                      <tr>
+                        <th>UOM</th>
+                        <th>Branch</th>
+                        <th>Price Type</th>
+                        <th>Min Qty</th>
+                        <th>Max Qty</th>
+                        <th>Price<span class="text-danger ms-1">*</span></th>
+                        <th>Start Date</th>
+                        <th>End Date</th>
+                        <th class="text-center" style="width: 3rem;"></th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (row of pricingRows; track $index) {
+                      <tr>
+                        <td>
+                          <mat-select class="custom-mat-select select w-100" [(ngModel)]="row.uom"
+                            [ngModelOptions]="{ standalone: true }" placeholder="Select">
+                            <mat-option value="kg">Kg</mat-option>
+                            <mat-option value="pcs">Pcs</mat-option>
+                            <mat-option value="L">L</mat-option>
+                            <mat-option value="box">Box</mat-option>
+                          </mat-select>
+                        </td>
+                        <td>
+                          <mat-select class="custom-mat-select select w-100" [(ngModel)]="row.location"
+                            [ngModelOptions]="{ standalone: true }" placeholder="Select">
+                            <mat-option value="main">Main Store</mat-option>
+                            <mat-option value="warehouse">Warehouse</mat-option>
+                          </mat-select>
+                        </td>
+                        <td>
+                          <mat-select class="custom-mat-select select w-100" [(ngModel)]="row.priceType"
+                            [ngModelOptions]="{ standalone: true }">
+                            <mat-option value="cost">Cost</mat-option>
+                            <mat-option value="retail">Retail</mat-option>
+                            <mat-option value="wholesale">Wholesale</mat-option>
+                            <mat-option value="dealer">Dealer</mat-option>
+                            <mat-option value="online">Online</mat-option>
+                            <mat-option value="special">Special</mat-option>
+                          </mat-select>
+                        </td>
+                        <td>
+                          <input type="number" class="form-control" min="0" [(ngModel)]="row.minQty"
+                            [ngModelOptions]="{ standalone: true }" />
+                        </td>
+                        <td>
+                          <input type="number" class="form-control" min="0" [(ngModel)]="row.maxQty"
+                            [ngModelOptions]="{ standalone: true }" />
+                        </td>
+                        <td>
+                          <input type="number" class="form-control" min="0" step="0.01" [(ngModel)]="row.price"
+                            [ngModelOptions]="{ standalone: true }" [class.is-invalid]="getPricingRowError(row)" />
+                          <!-- @if (getPricingRowError(row)) {
+                          <small class="text-danger">{{ getPricingRowError(row) }}</small>
+                        } -->
+                        </td>
+                        <td>
+                          <input type="text" class="form-control" bsDatepicker placement="top" placeholder="dd/mm/yyyy"
+                            [(ngModel)]="row.startDate" [ngModelOptions]="{ standalone: true }" />
+                        </td>
+                        <td>
+                          <input type="text" class="form-control" bsDatepicker placement="top" placeholder="dd/mm/yyyy"
+                            [(ngModel)]="row.endDate" [ngModelOptions]="{ standalone: true }" />
+                        </td>
+                        <td class="text-center">
+                          <button type="button" class="btn btn-sm btn-outline-danger" (click)="removePricingRow($index)"
+                            [disabled]="pricingRows.length <= 1" title="Remove row">
+                            <i class="ti ti-trash"></i>
+                          </button>
+                        </td>
+                      </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Inventory (spec §7: all fields) -->
+          @if (showInventoryTab) {
+          <div class="tab-pane fade" id="pane-inventory" role="tabpanel" aria-labelledby="tab-inventory">
+            <div class="card mb-4">
+              <div class="card-header">
+                <h5 class="card-title mb-0">Inventory</h5>
+              </div>
+              <div class="card-body">
+                <div class="row">
+                  <div class="col-12 mb-3">
+                    <div class="p-3 bg-light rounded d-flex flex-wrap align-items-center gap-3 border">
+                      <label class="checkboxs mb-0">
+                        <input type="checkbox" [(ngModel)]="isStockTracked" [ngModelOptions]="{ standalone: true }" />
+                        <span class="checkmarks"></span>
+                        Track Stock
+                      </label>
+                      <label class="checkboxs mb-0">
+                        <input type="checkbox" [(ngModel)]="negativeStockAllowed"
+                          [ngModelOptions]="{ standalone: true }" />
+                        <span class="checkmarks"></span>
+                        Negative Stock Allowed
+                      </label>
+                    </div>
+                  </div>
+                  <div class="col-12">
+                    <div formGroupName="inventory" class="row">
+                      <div class="col-lg-4 col-sm-6 col-12">
+                        <div class="mb-3">
+                          <label class="form-label">Opening Stock</label>
+                          <input type="number" class="form-control" min="0" formControlName="stock" />
+                        </div>
+                      </div>
+                      <div class="col-lg-4 col-sm-6 col-12">
+                        <div class="mb-3">
+                          <label class="form-label">Min Stock Level</label>
+                          <input type="number" class="form-control" min="0" formControlName="minStock" />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-lg-4 col-sm-6 col-12">
+                    <div class="mb-3">
+                      <label class="form-label">Max Stock Level</label>
+                      <input type="number" class="form-control" min="0" [(ngModel)]="maxStockLevel"
+                        [ngModelOptions]="{ standalone: true }" />
+                    </div>
+                  </div>
+                  <div class="col-lg-4 col-sm-6 col-12">
+                    <div class="mb-3">
+                      <label class="form-label">Reorder Level</label>
+                      <input type="number" class="form-control" min="0" [(ngModel)]="reorderLevel"
+                        [ngModelOptions]="{ standalone: true }" />
+                    </div>
+                  </div>
+                  <div class="col-lg-4 col-sm-6 col-12">
+                    <div class="mb-3">
+                      <label class="form-label">Stock Valuation Method</label>
+                      <mat-select class="custom-mat-select select" placeholder="FIFO" [(ngModel)]="stockValuationMethod"
+                        [ngModelOptions]="{ standalone: true }">
+                        <mat-option value="FIFO">FIFO</mat-option>
+                        <mat-option value="AVG">AVG</mat-option>
+                      </mat-select>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          }
+
+          <!-- Units (UOM) – spec §8: Base Unit + UOM grid -->
+
+          <div class="tab-pane fade" id="pane-uom" role="tabpanel" aria-labelledby="tab-uom">
+            <div class="card mb-4">
+              <div class="card-header">
+                <h5 class="card-title mb-0">Units (UOM)</h5>
+              </div>
+              <div class="card-body">
+                @if (isHardwareOrSpareParts) {
+                <div class="alert alert-info mb-3">
+                  <strong>Hardware:</strong> Set <strong>Base Unit</strong> = smallest measurable unit (e.g. meter,
+                  foot).
+                  All other units convert into base unit. Stock is stored in base unit.
+                </div>
+                }
+                <div class="row mb-3" formGroupName="generalInfo">
+                  <div class="col-sm-6 col-12">
+                    <div class="mb-3">
+                      <label class="form-label">Base Unit<span class="text-danger ms-1">*</span></label>
+                      <mat-select class="custom-mat-select select" placeholder="Select" formControlName="baseUomId">
+                        @for (opt of uomOptions; track opt.value) {
+                        <mat-option [value]="opt.value">{{ opt.label }}</mat-option>
+                        }
+                      </mat-select>
+                      @if (uomOptions.length === 0) {
+                      <small class="text-muted d-block mt-1">No units loaded yet. Ensure units are synced in LocalAgent.</small>
+                      }
+                      @if (generalInfoForm.get('baseUomId')?.invalid && generalInfoForm.get('baseUomId')?.touched) {
+                      <small class="text-danger d-block mt-1">Base unit is required.</small>
+                      }
+                    </div>
+                  </div>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span class="text-muted small">e.g. kg = 1, pack = 0.5{{ isHardwareOrSpareParts ? '; meter = 1, foot =
+                    0.3048' : '' }}</span>
+                  <button type="button" class="btn btn-sm btn-primary" (click)="addUomRow()">
+                    <i class="ti ti-plus me-1"></i>Add UOM
+                  </button>
+                </div>
+                <div class="table-responsive">
+                  <table class="table table-bordered align-middle">
+                    <thead class="table-light">
+                      <tr>
+                        <th>Unit Name</th>
+                        <th>Conversion Factor</th>
+                        <th class="text-center">Allow Sale</th>
+                        <th class="text-center">Allow Purchase</th>
+                        <th>Precision</th>
+                        <th class="text-center" style="width: 3rem;"></th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (row of uomRows; track $index) {
+                      <tr>
+                        <td>
+                          <input type="text" class="form-control " [(ngModel)]="row.unitName"
+                            [ngModelOptions]="{ standalone: true }" placeholder="e.g. kg, pack" />
+                        </td>
+                        <td>
+                          <input type="number" class="form-control " min="0" step="0.0001"
+                            [(ngModel)]="row.conversionFactor" [ngModelOptions]="{ standalone: true }"
+                            placeholder="e.g. 1, 0.5" />
+                        </td>
+                        <td class="text-center">
+                          <label class="checkboxs mb-0 d-inline-flex">
+                            <input type="checkbox" [(ngModel)]="row.allowSale"
+                              [ngModelOptions]="{ standalone: true }" />
+                            <span class="checkmarks"></span>
+                          </label>
+                        </td>
+                        <td class="text-center">
+                          <label class="checkboxs mb-0 d-inline-flex">
+                            <input type="checkbox" [(ngModel)]="row.allowPurchase"
+                              [ngModelOptions]="{ standalone: true }" />
+                            <span class="checkmarks"></span>
+                          </label>
+                        </td>
+                        <td>
+                          <input type="number" class="form-control " min="0" max="6" [(ngModel)]="row.precision"
+                            [ngModelOptions]="{ standalone: true }" />
+                        </td>
+                        <td class="text-center">
+                          <button type="button" class="btn btn-sm btn-outline-danger" (click)="removeUomRow($index)"
+                            [disabled]="uomRows.length <= 1" title="Remove row">
+                            <i class="ti ti-trash"></i>
+                          </button>
+                        </td>
+                      </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+
+          <!-- Variants -->
+          <div class="tab-pane fade" id="pane-variants" role="tabpanel" aria-labelledby="tab-variants">
+            <div class="card mb-4">
+              <div class="card-header">
+                <h5 class="card-title mb-0">Variants</h5>
+              </div>
+              <div class="card-body">
+                <div class="row select-color-add">
+                  <div class="col-lg-6 col-sm-6 col-12">
+                    <div class="mb-3">
+                      <label class="form-label">Variant Attribute <span class="text-danger ms-1">*</span></label>
+                      <div class="row">
+                        <div class="col-lg-10 col-sm-10 col-10">
+                          <mat-select class="select custom-mat-select select-option" id="colorSelect"
+                            placeholder="Choose" (change)="addRow()">
+                            <mat-option value="1" (click)="addRow()">Choose</mat-option>
+                            <mat-option value="1" (click)="addRow()">Color</mat-option>
+                            <mat-option value="1" (click)="addRow()">Red</mat-option>
+                            <mat-option value="1" (click)="addRow()">Black</mat-option>
+                          </mat-select>
+                        </div>
+                        <div class="col-lg-2 col-sm-2 col-2 ps-0">
+                          <div class="add-icon tab">
+                            <a class="btn btn-filter" data-bs-toggle="modal" data-bs-target="#add-units"><i
+                                class="ti ti-circle-plus"></i></a>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="selected-hide-color" id="input-show"
+                      [ngStyle]="{ display: isVisible ? 'block' : 'none' }">
+                      <label class="form-label">Variant Values <span class="text-danger ms-1">*</span></label>
+                      <div class="row align-items-center">
+                        <div class="col-lg-10 col-sm-10 col-10">
+                          <div class="mb-3">
+                            <tag-input [(ngModel)]="tags" [placeholder]="'Add new'"
+                              [ngModelOptions]="{ standalone: true }"></tag-input>
+                          </div>
+                        </div>
+                        <div class="col-lg-2 col-sm-2 col-2 ps-0">
+                          <div class="mb-3">
+                            <a href="javascript:void(0);" class="remove-color" (click)="removeRow()"><i
+                                class="far fa-trash-alt"></i></a>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                @if (isRestaurant) {
+                <p class="text-muted small mb-2">Add recipe per variation (recipe variation vice). Use &quot;Add/Edit
+                  recipe&quot; on each row.</p>
+                }
+
+                <div class="modal-body-table border" id="variant-table">
+                  <div class="table-responsive">
+                    <table class="table border">
+                      <thead>
+                        <tr>
+                          <th>Variation</th>
+                          <th>Variant Value</th>
+                          <th>SKU</th>
+                          <th>Quantity</th>
+                          <th>Price</th>
+                          @if (isRestaurant) {
+                          <th class="no-sort">Recipe</th>
+                          }
+                          <th class="no-sort"></th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (row of variantRows; track $index; let vi = $index) {
+                        <tr>
+                          <td>
+                            <div class="add-product">
+                              <input type="text" class="form-control" [(ngModel)]="row.variationName"
+                                [ngModelOptions]="{ standalone: true }" />
+                            </div>
+                          </td>
+                          <td>
+                            <div class="add-product">
+                              <input type="text" class="form-control" [(ngModel)]="row.variantValue"
+                                [ngModelOptions]="{ standalone: true }" />
+                            </div>
+                          </td>
+                          <td>
+                            <div class="add-product">
+                              <input type="text" class="form-control" [(ngModel)]="row.sku"
+                                [ngModelOptions]="{ standalone: true }" />
+                            </div>
+                          </td>
+                          <td>
+                            <input type="number" class="form-control " min="0" [(ngModel)]="row.quantity"
+                              [ngModelOptions]="{ standalone: true }" style="width: 5rem;" />
+                          </td>
+                          <td>
+                            <div class="add-product">
+                              <input type="number" class="form-control" min="0" step="0.01" [(ngModel)]="row.price"
+                                [ngModelOptions]="{ standalone: true }" />
+                            </div>
+                          </td>
+                          @if (isRestaurant) {
+                          <td>
+                            <button type="button" class="btn btn-sm btn-outline-primary"
+                              (click)="toggleVariantRecipe(vi)">
+                              @if (hasVariantRecipe(row)) {
+                              <i class="ti ti-edit me-1"></i>Edit recipe
+                              } @else {
+                              <i class="ti ti-circle-plus me-1"></i>Add recipe
+                              }
+                            </button>
+                          </td>
+                          }
+                          <td class="action-table-data">
+                            <div class="edit-delete-action">
+                              <a class="me-2 p-2" href="javascript:void(0);" data-bs-toggle="modal"
+                                data-bs-target="#add-variation"><i data-feather="plus"
+                                  class="feather icon-edit"></i></a>
+                              <a href="javascript:void(0);" class="p-2" (click)="removeVariantRow(vi)"><i
+                                  data-feather="trash-2" class="feather icon-trash-2"></i></a>
+                            </div>
+                          </td>
+                        </tr>
+                        @if (isRestaurant && expandedVariantRecipeIndex === vi) {
+                        <tr class="variant-recipe-row">
+                          <td [attr.colspan]="isRestaurant ? 8 : 6">
+                            <div class="p-3 bg-light rounded border">
+                              <h6 class="mb-2">Recipe for &quot;{{ row.variantValue || 'this variant' }}&quot;</h6>
+                              <div class="d-flex justify-content-end mb-2">
+                                <button type="button" class="btn btn-sm btn-primary" (click)="addVariantRecipeRow(vi)">
+                                  <i class="ti ti-plus me-1"></i>Add ingredient
+                                </button>
+                              </div>
+                              <table class="table table-bordered table-sm align-middle mb-0">
+                                <thead class="table-light">
+                                  <tr>
+                                    <th>Raw Material</th>
+                                    <th>Quantity</th>
+                                    <th>UOM</th>
+                                    <th>Wastage %</th>
+                                    <th style="width: 3rem;"></th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  @for (bom of row.recipeBom; track $index; let bi = $index) {
+                                  <tr>
+                                    <td>
+                                      <mat-select class="custom-mat-select select w-100 " [(ngModel)]="bom.rawMaterial"
+                                        [ngModelOptions]="{ standalone: true }" placeholder="Select">
+                                        <mat-option value="raw1">Material 1</mat-option>
+                                        <mat-option value="raw2">Material 2</mat-option>
+                                      </mat-select>
+                                    </td>
+                                    <td><input type="number" class="form-control " min="0" step="0.01"
+                                        [(ngModel)]="bom.quantity" [ngModelOptions]="{ standalone: true }" /></td>
+                                    <td>
+                                      <mat-select class="custom-mat-select select w-100 " [(ngModel)]="bom.uom"
+                                        [ngModelOptions]="{ standalone: true }">
+                                        <mat-option value="kg">Kg</mat-option>
+                                        <mat-option value="pcs">Pcs</mat-option>
+                                        <mat-option value="L">L</mat-option>
+                                      </mat-select>
+                                    </td>
+                                    <td><input type="number" class="form-control " min="0" max="100" step="0.01"
+                                        [(ngModel)]="bom.wastagePct" [ngModelOptions]="{ standalone: true }" /></td>
+                                    <td class="text-center">
+                                      <button type="button" class="btn btn-sm btn-outline-danger"
+                                        (click)="removeVariantRecipeRow(vi, bi)"
+                                        [disabled]="row.recipeBom.length <= 1"><i class="ti ti-trash"></i></button>
+                                    </td>
+                                  </tr>
+                                  }
+                                </tbody>
+                              </table>
+                            </div>
+                          </td>
+                        </tr>
+                        }
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+                <div class="mt-2">
+                  <button type="button" class="btn btn-sm btn-outline-secondary" (click)="addVariantRow()">
+                    <i class="ti ti-plus me-1"></i>Add variant row
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Combo / Recipe -->
+          <div class="tab-pane fade" id="pane-combo" role="tabpanel" aria-labelledby="tab-combo">
+            <div class="card mb-4">
+              <div class="card-header">
+                <h5 class="card-title mb-0">Combo / Recipe</h5>
+              </div>
+              <div class="card-body">
+                <!-- Combo: Child Product, Quantity, Deduct Stock (spec §10) -->
+                @if (productType === 'combo') {
+                <div class="mb-4">
+                  <h6 class="mb-2">Combo – Child Products</h6>
+                 <div class="table-responsive">
+                    <table class="table table-bordered align-middle">
+                      <thead class="table-light">
+                        <tr>
+                          <th>Child Product</th>
+                          <th>UOM</th>
+                          <th>Quantity</th>
+                          <th class="text-end">Cost (per unit)</th>
+                          <th class="text-end">Price (per unit)</th>
+                          <th class="text-center">Deduct Stock</th>
+                          <th class="text-center" style="width: 3rem;"></th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (row of comboRows; track $index) {
+                        <tr>
+                          <td>
+                            <mat-select class="custom-mat-select select w-100" [(ngModel)]="row.childProduct"
+                              [ngModelOptions]="{ standalone: true }" placeholder="Select product">
+                              <mat-option value="prod1">Product A</mat-option>
+                              <mat-option value="prod2">Product B</mat-option>
+                              <mat-option value="prod3">Product C</mat-option>
+                            </mat-select>
+                          </td>
+                          <td>
+                            <mat-select class="custom-mat-select select w-100" [(ngModel)]="row.uom"
+                              [ngModelOptions]="{ standalone: true }" placeholder="Select UOM">
+                              @for (opt of uomOptions; track opt.value) {
+                                <mat-option [value]="opt.value">{{ opt.label }}</mat-option>
+                              }
+                            </mat-select>
+                          </td>
+                          <td>
+                            <input type="number" class="form-control" min="0" [(ngModel)]="row.quantity"
+                              [ngModelOptions]="{ standalone: true }" />
+                          </td>
+                          <td class="text-end">
+                            <input type="number" class="form-control text-end" min="0" step="0.01"
+                              [(ngModel)]="row.cost" [ngModelOptions]="{ standalone: true }" placeholder="0.00" />
+                          </td>
+                          <td class="text-end">
+                            <input type="number" class="form-control text-end" min="0" step="0.01"
+                              [(ngModel)]="row.price" [ngModelOptions]="{ standalone: true }" placeholder="0.00" />
+                          </td>
+                          <td class="text-center">
+                            <label class="checkboxs mb-0 d-inline-flex">
+                              <input type="checkbox" [(ngModel)]="row.deductStock"
+                                [ngModelOptions]="{ standalone: true }" />
+                              <span class="checkmarks"></span>
+                            </label>
+                          </td>
+                          <td class="text-center">
+                            <button type="button" class="btn btn-sm btn-outline-danger" (click)="removeComboRow($index)"
+                              [disabled]="comboRows.length <= 1">
+                              <i class="ti ti-trash"></i>
+                            </button>
+                          </td>
+                        </tr>
+                        }
+                      </tbody>
+                    </table>
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2 mt-2">
+                      <div class="small text-muted">
+                        <strong>Rough estimate:</strong> Combo cost: {{ estimatedComboCost | number:'1.2-2' }} &nbsp;|&nbsp; Combo price: {{ estimatedComboPrice | number:'1.2-2' }}
+                      </div>
+                      <button type="button" class="btn btn-sm btn-primary" (click)="addComboRow()">
+                        <i class="ti ti-plus me-1"></i>Add Row
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                }
+                <!-- Restaurant single: Recipe (BOM) for single product -->
+                @if (isRestaurant && productType === 'single') {
+                <div class="mb-4">
+                  <h6 class="mb-2">Recipe – Ingredients (single product)</h6>
+                  <p class="text-muted small mb-2">Define ingredients/raw materials for this dish.</p>
+                  <div class="d-flex justify-content-end mb-2">
+                    <button type="button" class="btn btn-sm btn-primary" (click)="addBomRow()">
+                      <i class="ti ti-plus me-1"></i>Add Row
+                    </button>
+                  </div>
+                  <div class="table-responsive">
+                    <table class="table table-bordered align-middle">
+                      <thead class="table-light">
+                        <tr>
+                          <th>Raw Material</th>
+                          <th>Quantity</th>
+                          <th>UOM</th>
+                          <th>Wastage %</th>
+                           <th class="text-center" style="width: 3rem;"></th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (row of bomRows; track $index) {
+                        <tr>
+                          <td>
+                            <mat-select class="custom-mat-select select w-100" [(ngModel)]="row.rawMaterial"
+                              [ngModelOptions]="{ standalone: true }" placeholder="Select">
+                              <mat-option value="raw1">Material 1</mat-option>
+                              <mat-option value="raw2">Material 2</mat-option>
+                            </mat-select>
+                          </td>
+                          <td><input type="number" class="form-control " min="0" step="0.01" [(ngModel)]="row.quantity"
+                              [ngModelOptions]="{ standalone: true }" /></td>
+                          <td>
+                            <mat-select class="custom-mat-select select w-100" [(ngModel)]="row.uom"
+                              [ngModelOptions]="{ standalone: true }" placeholder="Select">
+                              <mat-option value="kg">Kg</mat-option>
+                              <mat-option value="pcs">Pcs</mat-option>
+                              <mat-option value="L">L</mat-option>
+                            </mat-select>
+                          </td>
+                          <td><input type="number" class="form-control " min="0" max="100" step="0.01"
+                              [(ngModel)]="row.wastagePct" [ngModelOptions]="{ standalone: true }" /></td>
+                          <td class="text-center">
+                            <button type="button" class="btn btn-sm btn-outline-danger" (click)="removeBomRow($index)"
+                              [disabled]="bomRows.length <= 1"><i class="ti ti-trash"></i></button>
+                          </td>
+                        </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+                }
+                <!-- Manufactured: Raw Material, Quantity, UOM, Wastage % (spec §10) -->
+                @if (productType === 'manufactured') {
+                <div>
+                  <h6 class="mb-2">Recipe (BOM) – Raw Materials</h6>
+                  <div class="d-flex justify-content-end mb-2">
+                    <button type="button" class="btn btn-sm btn-primary" (click)="addBomRow()">
+                      <i class="ti ti-plus me-1"></i>Add Row
+                    </button>
+                  </div>
+                  <div class="table-responsive">
+                    <table class="table table-bordered align-middle">
+                      <thead class="table-light">
+                        <tr>
+                          <th>Raw Material</th>
+                          <th>Quantity</th>
+                          <th>UOM</th>
+                          <th>Wastage %</th>
+                          <th class="text-center" style="width: 3rem;"></th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (row of bomRows; track $index) {
+                        <tr>
+                          <td>
+                            <mat-select class="custom-mat-select select w-100" [(ngModel)]="row.rawMaterial"
+                              [ngModelOptions]="{ standalone: true }" placeholder="Select">
+                              <mat-option value="raw1">Material 1</mat-option>
+                              <mat-option value="raw2">Material 2</mat-option>
+                            </mat-select>
+                          </td>
+                          <td>
+                            <input type="number" class="form-control " min="0" step="0.01" [(ngModel)]="row.quantity"
+                              [ngModelOptions]="{ standalone: true }" />
+                          </td>
+                          <td>
+                            <mat-select class="custom-mat-select select w-100" [(ngModel)]="row.uom"
+                              [ngModelOptions]="{ standalone: true }" placeholder="Select">
+                              <mat-option value="kg">Kg</mat-option>
+                              <mat-option value="pcs">Pcs</mat-option>
+                              <mat-option value="L">L</mat-option>
+                            </mat-select>
+                          </td>
+                          <td>
+                            <input type="number" class="form-control " min="0" max="100" step="0.01"
+                              [(ngModel)]="row.wastagePct" [ngModelOptions]="{ standalone: true }" />
+                          </td>
+                          <td class="text-center">
+                            <button type="button" class="btn btn-sm btn-outline-danger" (click)="removeBomRow($index)"
+                              [disabled]="bomRows.length <= 1">
+                              <i class="ti ti-trash"></i>
+                            </button>
+                          </td>
+                        </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+                }
+                @if (productType !== 'combo' && productType !== 'manufactured') {
+                <div class="alert alert-info mb-0">Select Combo or Manufactured product type for full BOM/Recipe grid.
+                </div>
+                }
+              </div>
+            </div>
+          </div>
+
+          <!-- Product Extras -->
+          <div class="tab-pane fade" id="pane-extras" role="tabpanel" aria-labelledby="tab-extras">
+            <div class="card mb-4">
+              <div class="card-header">
+                <h5 class="card-title mb-0">Product Extras</h5>
+              </div>
+              <div class="card-body">
+                <p class="text-muted small mb-3">Add-ons like extra cheese, toppings, etc.</p>
+                <div class="table-responsive">
+                  <table class="table table-bordered align-middle">
+                    <thead class="table-light">
+                      <tr>
+                        <th>Name</th>
+                        <th class="text-end">Price</th>
+                        <th class="text-center" style="width: 3rem;"></th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (row of productExtras; track $index) {
+                      <tr>
+                        <td>
+                          <input type="text" class="form-control" [(ngModel)]="row.name"
+                            [ngModelOptions]="{ standalone: true }" placeholder="e.g. Extra cheese" />
+                        </td>
+                        <td class="text-end">
+                          <input type="number" class="form-control text-end" min="0" step="0.01"
+                            [(ngModel)]="row.price" [ngModelOptions]="{ standalone: true }" placeholder="0.00" />
+                        </td>
+                        <td class="text-center">
+                          <button type="button" class="btn btn-sm btn-outline-danger"
+                            (click)="removeProductExtra($index)" [disabled]="productExtras.length <= 1"><i
+                              class="ti ti-trash"></i></button>
+                        </td>
+                      </tr>
+                      }
+                    </tbody>
+                  </table>
+                  <div class="d-flex justify-content-end mt-2">
+                  <button type="button" class="btn btn-sm btn-primary" (click)="addProductExtra()">
+                    <i class="ti ti-plus me-1"></i>Add Extra
+                  </button>
+                </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tax & Discount -->
+          <div class="tab-pane fade" id="pane-tax" role="tabpanel" aria-labelledby="tab-tax">
+            <div class="card mb-4">
+              <div class="card-header">
+                <h5 class="card-title mb-0">Tax & Discount</h5>
+              </div>
+              <div class="card-body">
+                <div class="row">
+                  <div class="col-lg-4 col-sm-6 col-12">
+                    <div class="mb-3">
+                      <label class="form-label">Tax Group</label>
+                      <mat-select class="custom-mat-select select" placeholder="Select">
+                        <mat-option value="none">No Tax</mat-option>
+                        <mat-option value="gst18">GST 18%</mat-option>
+                        <mat-option value="vat">VAT</mat-option>
+                      </mat-select>
+                    </div>
+                  </div>
+                  <div class="col-lg-4 col-sm-6 col-12">
+                    <div class="mb-3">
+                      <label class="form-label">Tax Type<span class="text-danger ms-1">*</span></label>
+                      <mat-select class="custom-mat-select select" placeholder="Exclusive">
+                        <mat-option value="1">Select</mat-option>
+                        <mat-option value="1">Exclusive</mat-option>
+                        <mat-option value="1">Inclusive</mat-option>
+                      </mat-select>
+                    </div>
+                  </div>
+                  <div class="col-lg-4 col-sm-6 col-12">
+                    <div class="mb-3">
+                      <label class="form-label">Default Discount %</label>
+                      <input class="form-control" type="number" value="0" />
+                    </div>
+                  </div>
+                  <div class="col-lg-4 col-sm-6 col-12">
+                    <div class="mb-3">
+                      <label class="form-label">Max Discount Allowed %</label>
+                      <input class="form-control" type="number" value="0" />
+                    </div>
+                  </div>
+                  <div class="col-lg-4 col-sm-6 col-12">
+                    <div class="mb-3">
+                      <label class="form-label">Discount Permission Role</label>
+                      <mat-select class="custom-mat-select select" placeholder="Select">
+                        <mat-option value="cashier">Cashier</mat-option>
+                        <mat-option value="supervisor">Supervisor</mat-option>
+                        <mat-option value="manager">Manager</mat-option>
+                        <mat-option value="admin">Admin</mat-option>
+                      </mat-select>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Batch & Serial (spec §12): Batch Grid + Serial Grid -->
+          <div class="tab-pane fade" id="pane-batch" role="tabpanel" aria-labelledby="tab-batch">
+            <div class="card mb-4">
+              <div class="card-header">
+                <h5 class="card-title mb-0">Batch & Serial</h5>
+              </div>
+              <div class="card-body">
+                <div class="mb-4">
+                  <h6 class="mb-2">Batch Grid</h6>
+                  <p class="text-muted small mb-2">Validation: Expiry Date &gt; MFG Date</p>
+                  <div class="d-flex justify-content-end mb-2">
+                    <button type="button" class="btn btn-sm btn-primary" (click)="addBatchRow()">
+                      <i class="ti ti-plus me-1"></i>Add Row
+                    </button>
+                  </div>
+                  <div class="table-responsive">
+                    <table class="table table-bordered align-middle">
+                      <thead class="table-light">
+                        <tr>
+                          <th>Batch No</th>
+                          <th>Lot No</th>
+                          <th>MFG Date</th>
+                          <th>Expiry Date</th>
+                          <th>Quantity</th>
+                          <th>Cost Price</th>
+                          <th>Branch</th>
+                          <th>Status</th>
+                          <th class="text-center" style="width: 3rem;"></th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (row of batchRows; track $index) {
+                        <tr>
+                          <td><input type="text" class="form-control " [(ngModel)]="row.batchNo"
+                              [ngModelOptions]="{ standalone: true }" /></td>
+                          <td><input type="text" class="form-control " [(ngModel)]="row.lotNo"
+                              [ngModelOptions]="{ standalone: true }" /></td>
+                          <td>
+                            <input type="text" class="form-control " bsDatepicker placement="top"
+                              placeholder="dd/mm/yyyy" [(ngModel)]="row.mfgDate"
+                              [ngModelOptions]="{ standalone: true }" />
+                          </td>
+                          <td>
+                            <input type="text" class="form-control " bsDatepicker placement="top"
+                              placeholder="dd/mm/yyyy" [(ngModel)]="row.expiryDate"
+                              [ngModelOptions]="{ standalone: true }" [class.is-invalid]="getBatchRowError(row)" />
+                            @if (getBatchRowError(row)) {
+                            <small class="text-danger">{{ getBatchRowError(row) }}</small>
+                            }
+                          </td>
+                          <td><input type="number" class="form-control " min="0" [(ngModel)]="row.quantity"
+                              [ngModelOptions]="{ standalone: true }" /></td>
+                          <td><input type="number" class="form-control " min="0" step="0.01" [(ngModel)]="row.costPrice"
+                              [ngModelOptions]="{ standalone: true }" /></td>
+                          <td>
+                            <mat-select class="custom-mat-select select w-100" [(ngModel)]="row.location"
+                              [ngModelOptions]="{ standalone: true }">
+                              <mat-option value="main">Main</mat-option>
+                              <mat-option value="wh1">Warehouse 1</mat-option>
+                            </mat-select>
+                          </td>
+                          <td>
+                            <mat-select class="custom-mat-select select w-100" [(ngModel)]="row.status"
+                              [ngModelOptions]="{ standalone: true }">
+                              <mat-option value="active">active</mat-option>
+                              <mat-option value="expired">expired</mat-option>
+                              <mat-option value="blocked">blocked</mat-option>
+                            </mat-select>
+                          </td>
+                          <td class="text-center">
+                            <button type="button" class="btn btn-sm btn-outline-danger" (click)="removeBatchRow($index)"
+                              [disabled]="batchRows.length <= 1"><i class="ti ti-trash"></i></button>
+                          </td>
+                        </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+                <div>
+                  <h6 class="mb-2">Serial Grid</h6>
+                  <div class="d-flex justify-content-end mb-2">
+                    <button type="button" class="btn btn-sm btn-primary" (click)="addSerialRow()">
+                      <i class="ti ti-plus me-1"></i>Add Row
+                    </button>
+                  </div>
+                  <div class="table-responsive">
+                    <table class="table table-bordered align-middle">
+                      <thead class="table-light">
+                        <tr>
+                          <th>Serial No / IMEI</th>
+                          <th>Warranty End Date</th>
+                          <th>Status</th>
+                          <th class="text-center" style="width: 3rem;"></th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (row of serialRows; track $index) {
+                        <tr>
+                          <td><input type="text" class="form-control " [(ngModel)]="row.serialNo"
+                              [ngModelOptions]="{ standalone: true }" placeholder="Serial or IMEI" /></td>
+                          <td><input type="text" class="form-control " bsDatepicker placement="top"
+                              placeholder="dd/mm/yyyy" [(ngModel)]="row.warrantyEndDate"
+                              [ngModelOptions]="{ standalone: true }" /></td>
+                          <td>
+                            <mat-select class="custom-mat-select select w-100" [(ngModel)]="row.status"
+                              [ngModelOptions]="{ standalone: true }">
+                              <mat-option value="available">available</mat-option>
+                              <mat-option value="sold">sold</mat-option>
+                            </mat-select>
+                          </td>
+                          <td class="text-center">
+                            <button type="button" class="btn btn-sm btn-outline-danger"
+                              (click)="removeSerialRow($index)" [disabled]="serialRows.length <= 1"><i
+                                class="ti ti-trash"></i></button>
+                          </td>
+                        </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+                <div class="row mt-3 pt-3 border-top">
+                  <div class="col-sm-6 col-12">
+                    <div class="mb-3">
+                      <label class="form-label">Warranty</label>
+                      <mat-select class="custom-mat-select select" placeholder="Replacement Warranty">
+                        <mat-option value="1">Replacement Warranty</mat-option>
+                        <mat-option value="1">On-Site Warranty</mat-option>
+                        <mat-option value="1">Accidental Protection Plan</mat-option>
+                      </mat-select>
+                    </div>
+                  </div>
+                  <div class="col-sm-6 col-12">
+                    <div class="mb-3">
+                      <label class="form-label">Manufacturer</label>
+                      <input type="text" class="form-control" value="Lenovo" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Branches (spec §13): branch can have single or multiple warehouses; opening stock per warehouse -->
+          <div class="tab-pane fade" id="pane-locations" role="tabpanel" aria-labelledby="tab-locations">
+            <div class="card mb-4">
+              <div class="card-header">
+                <h5 class="card-title mb-0">Branches</h5>
+              </div>
+              <div class="card-body">
+                <p class="text-muted small mb-2">Each branch can have one or multiple warehouses. Add a row per
+                  branch–warehouse and set opening stock for each.</p>
+                <div class="d-flex justify-content-end mb-2">
+                  <button type="button" class="btn btn-sm btn-primary" (click)="addLocationRow()">
+                    <i class="ti ti-plus me-1"></i>Add Row
+                  </button>
+                </div>
+                <div class="table-responsive">
+                  <table class="table table-bordered align-middle">
+                    <thead class="table-light">
+                      <tr>
+                        <th>Branch</th>
+                        <th>Warehouse</th>
+                        <th>Opening Stock</th>
+                        <th>Rack / Bin No</th>
+                        <th>Reorder Level</th>
+                        <th>Branch Price Override (optional)</th>
+                        <th class="text-center" style="width: 3rem;"></th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (row of locationRows; track $index) {
+                      <tr>
+                        <td>
+                          <mat-select class="custom-mat-select select w-100" [(ngModel)]="row.branchName"
+                            [ngModelOptions]="{ standalone: true }" placeholder="Select branch">
+                            <mat-option value="main">Main Branch</mat-option>
+                            <mat-option value="north">North Branch</mat-option>
+                            <mat-option value="south">South Branch</mat-option>
+                          </mat-select>
+                        </td>
+                        <td>
+                          <mat-select class="custom-mat-select select w-100" [(ngModel)]="row.warehouseName"
+                            [ngModelOptions]="{ standalone: true }" placeholder="Select warehouse">
+                            <mat-option value="default">Default warehouse</mat-option>
+                            <mat-option value="wh1">Warehouse A</mat-option>
+                            <mat-option value="wh2">Warehouse B</mat-option>
+                            <mat-option value="wh3">Warehouse C</mat-option>
+                          </mat-select>
+                        </td>
+                        <td><input type="number" class="form-control " min="0" [(ngModel)]="row.openingStock"
+                            [ngModelOptions]="{ standalone: true }" /></td>
+                        <td><input type="text" class="form-control " [(ngModel)]="row.rackBinNo"
+                            [ngModelOptions]="{ standalone: true }" placeholder="Rack/Bin" /></td>
+                        <td><input type="number" class="form-control " min="0" [(ngModel)]="row.reorderLevel"
+                            [ngModelOptions]="{ standalone: true }" /></td>
+                        <td><input type="number" class="form-control " min="0" step="0.01"
+                            [ngModel]="row.branchPriceOverride" (ngModelChange)="row.branchPriceOverride = $event"
+                            [ngModelOptions]="{ standalone: true }" placeholder="Optional" /></td>
+                        <td class="text-center">
+                          <button type="button" class="btn btn-sm btn-outline-danger"
+                            (click)="removeLocationRow($index)" [disabled]="locationRows.length <= 1"><i
+                              class="ti ti-trash"></i></button>
+                        </td>
+                      </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Images & Barcode (spec §14) -->
+          <div class="tab-pane fade" id="pane-images" role="tabpanel" aria-labelledby="tab-images">
+            <div class="card mb-4">
+              <div class="card-header">
+                <h5 class="card-title mb-0">Images & Barcode</h5>
+              </div>
+              <div class="card-body">
+                <div class="row mb-3">
+                  <div class="col-sm-6 col-12">
+                    <div class="mb-3">
+                      <label class="form-label">Barcode Symbology<span class="text-danger ms-1">*</span></label>
+                      <mat-select class="custom-mat-select select" placeholder="Select">
+                        <mat-option value="1">Select</mat-option>
+                        <mat-option value="1">Code 128</mat-option>
+                        <mat-option value="1">Code 39</mat-option>
+                        <mat-option value="1">UPC-A</mat-option>
+                        <mat-option value="1">UPC_E</mat-option>
+                        <mat-option value="1">EAN-8</mat-option>
+                        <mat-option value="1">EAN-13</mat-option>
+                      </mat-select>
+                    </div>
+                  </div>
+                  <div class="col-lg-6 col-sm-6 col-12">
+                    <div class="mb-3 list position-relative">
+                      <label class="form-label">Item Barcode<span class="text-danger ms-1">*</span></label>
+                      <input type="text" class="form-control list" />
+                      <button type="button" class="btn btn-primaryadd" (click)="generateBarcode()">Generate</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <div class="col-sm-6 col-12">
+                    <div class="mb-3">
+                      <label class="form-label">Generate Barcode</label>
+                      <div>
+                        <button type="button" class="btn btn-outline-primary" (click)="generateBarcode()">
+                          <i class="ti ti-barcode me-1"></i>Generate Barcode
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-sm-6 col-12">
+                    <div class="mb-3">
+                      <label class="form-label">Barcode Preview</label>
+                      <div class="p-3 bg-light rounded border font-monospace">{{ barcodePreview || '—' }}</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <div class="col-sm-6 col-12">
+                    <div class="mb-3">
+                      <label class="form-label">Print Label Template</label>
+                      <mat-select class="custom-mat-select select w-100" [(ngModel)]="printLabelTemplate"
+                        [ngModelOptions]="{ standalone: true }" placeholder="Select template">
+                        <mat-option value="">— None —</mat-option>
+                        <mat-option value="standard">Standard Label</mat-option>
+                        <mat-option value="shelf">Shelf Label</mat-option>
+                        <mat-option value="barcode_only">Barcode Only</mat-option>
+                      </mat-select>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label">Product Image Upload (multiple)</label>
+                </div>
+                <div class="text-editor add-list add">
+                  <div class="col-lg-12">
+                    <div class="add-choosen">
+                      <div class="mb-3">
+                        <div class="image-upload image-upload-two">
+                          <input type="file" />
+                          <div class="image-uploads">
+                            <i data-feather="plus-circle" class="ti ti-circle-plus plus-down-add me-0"></i>
+                            <h4>Add Images</h4>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="phone-img" [ngStyle]="{ display: isImage[1] ? 'none' : '' }">
+                        <img src="assets/img/products/phone-add-2.png" alt="image" />
+                        <a href="javascript:void(0);" (click)="imageRemove(1)"><i data-feather="x"
+                            class="feather icon-x x-square-add remove-product"></i></a>
+                      </div>
+
+                      <div class="phone-img" [ngStyle]="{ display: isImage[2] ? 'none' : '' }">
+                        <img src="assets/img/products/phone-add-1.png" alt="image" />
+                        <a href="javascript:void(0);" (click)="imageRemove(2)"><i data-feather="x"
+                            class="feather icon-x x-square-add remove-product"></i></a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="d-flex align-items-center justify-content-end mb-4">
+      <button type="button" class="btn btn-secondary me-2">Cancel</button>
+      <button type="button" class="btn btn-primary" (click)="addProduct()">Add Product</button>
+    </div>
+  </div>
+</form>
+<!-- /add -->
+
+<!-- Product Advanced Search Modal -->
+<div class="modal fade" id="productAdvancedSearchModal" tabindex="-1" aria-labelledby="productAdvancedSearchModalLabel"
+  aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="productAdvancedSearchModalLabel">
+          <i class="ti ti-search me-2"></i>Advanced search – Select product
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="card border-0 bg-light mb-3">
+          <div class="card-body">
+            <div class="row g-2">
+              <div class="col-md-3 col-6">
+                <label class="form-label small mb-0">Product name</label>
+                <input type="text" class="form-control " [(ngModel)]="advancedSearchQuery.name"
+                  [ngModelOptions]="{ standalone: true }" placeholder="Name" />
+              </div>
+              <div class="col-md-3 col-6">
+                <label class="form-label small mb-0">SKU</label>
+                <input type="text" class="form-control " [(ngModel)]="advancedSearchQuery.sku"
+                  [ngModelOptions]="{ standalone: true }" placeholder="SKU" />
+              </div>
+              <div class="col-md-3 col-6">
+                <label class="form-label small mb-0">Category</label>
+                <input type="text" class="form-control " [(ngModel)]="advancedSearchQuery.category"
+                  [ngModelOptions]="{ standalone: true }" placeholder="Category" />
+              </div>
+              <div class="col-md-3 col-6">
+                <label class="form-label small mb-0">HS code</label>
+                <input type="text" class="form-control " [(ngModel)]="advancedSearchQuery.hsCode"
+                  [ngModelOptions]="{ standalone: true }" placeholder="e.g. 8471.30" />
+              </div>
+              <div class="col-md-12">
+                <button type="button" class="btn btn-primary btn-sm" (click)="runAdvancedSearch()">
+                  <i class="ti ti-search me-1"></i>Search
+                </button>
+                <button type="button" class="btn btn-outline-secondary btn-sm ms-2"
+                  (click)="advancedSearchResults = []; advancedSearchQuery = { name: '', sku: '', category: '', hsCode: '' }">
+                  Clear
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="border rounded">
+          <div class="p-2 border-bottom bg-light small fw-medium">Results – click a row to select</div>
+          <div class="table-responsive" style="max-height: 280px;">
+            <table class="table table-hover table-sm mb-0">
+              <thead class="table-light sticky-top">
+                <tr>
+                  <th>Product name</th>
+                  <th>SKU</th>
+                  <th>Category</th>
+                  <th>HS code</th>
+                  <th class="text-end" style="width: 6rem;">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                @if (advancedSearchResults.length === 0) {
+                <tr>
+                  <td colspan="5" class="text-center text-muted py-4">Use the search filters above and click Search, or
+                    select from the list after searching.</td>
+                </tr>
+                } @else {
+                @for (p of advancedSearchResults; track p.sku) {
+                <tr class="cursor-pointer" (click)="selectProductFromSearch(p)">
+                  <td>{{ p.name }}</td>
+                  <td>{{ p.sku }}</td>
+                  <td>{{ p.category }}</td>
+                  <td>{{ p.hsCode }}</td>
+                  <td class="text-end">
+                    <button type="button" class="btn btn-sm btn-outline-primary"
+                      (click)="selectProductFromSearch(p); $event.stopPropagation()">
+                      Select
+                    </button>
+                  </td>
+                </tr>
+                }
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- /Product Advanced Search Modal -->
+
+<!-- Add Adjustment -->
+<div class="modal fade" id="add-units">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="page-title">
+          <h4>Add Variant Attribute</h4>
+        </div>
+        <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="row">
+          <div class="col-lg-12">
+            <div class="mb-3">
+              <label class="form-label">Variant Name<span class="text-danger ms-1">*</span></label>
+              <input type="text" class="form-control">
+            </div>
+          </div>
+          <div class="col-lg-12">
+            <div class="mb-3">
+              <label class="form-label">Value<span class="text-danger ms-1">*</span></label>
+              <input type="text" class="form-control">
+            </div>
+          </div>
+        </div>
+        <p>Enter value separated by comma</p>
+      </div>
+      <div class="modal-footer">
+        <a href="javascript:void(0);" class="btn me-2 btn-secondary fs-13 fw-medium p-2 px-3 shadow-none"
+          data-bs-dismiss="modal">Cancel</a>
+        <a href="javascript:void(0);" class="btn btn-primary p-2 px-3 text-white" data-bs-dismiss="modal">Submit</a>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- /Add Adjustment -->
+
+<!-- Add Category -->
+<div class="modal fade" id="add-units-category">
+  <div class="modal-dialog modal-dialog-centered custom-modal-two">
+    <div class="modal-content">
+      <div class="page-wrapper-new p-0">
+        <div class="content">
+          <div class="modal-header border-0 custom-modal-header">
+            <div class="page-title">
+              <h4>Add New Category</h4>
+            </div>
+            <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body custom-modal-body">
+            <div class="mb-3">
+              <label class="form-label">Name</label>
+              <input type="text" class="form-control">
+            </div>
+            <div class="modal-footer-btn">
+              <a href="javascript:void(0);" class="btn btn-cancel me-2" data-bs-dismiss="modal">Cancel</a>
+              <a [routerLink]="routes.addProduct" class="btn btn-submit">Submit</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- /Add Category -->
+
+<!-- Add Brand -->
+<div class="modal fade" id="add-units-brand">
+  <div class="modal-dialog modal-dialog-centered custom-modal-two">
+    <div class="modal-content">
+      <div class="page-wrapper-new p-0">
+        <div class="content">
+          <div class="modal-header border-0 custom-modal-header">
+            <div class="page-title">
+              <h4>Add New Brand</h4>
+            </div>
+            <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body custom-modal-body">
+            <div class="mb-3">
+              <label class="form-label">Brand</label>
+              <input type="text" class="form-control">
+            </div>
+            <div class="modal-footer-btn">
+              <a href="javascript:void(0);" class="btn btn-cancel me-2" data-bs-dismiss="modal">Cancel</a>
+              <a [routerLink]="routes.addProduct" class="btn btn-submit">Submit</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- /Add Brand -->
+
+<!-- Add Unit -->
+<div class="modal fade" id="add-unit">
+  <div class="modal-dialog modal-dialog-centered custom-modal-two">
+    <div class="modal-content">
+      <div class="page-wrapper-new p-0">
+        <div class="content">
+          <div class="modal-header border-0 custom-modal-header">
+            <div class="page-title">
+              <h4>Add Unit</h4>
+            </div>
+            <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body custom-modal-body">
+            <div class="mb-3">
+              <label class="form-label">Unit</label>
+              <input type="text" class="form-control">
+            </div>
+            <div class="modal-footer-btn">
+              <a href="javascript:void(0);" class="btn btn-cancel me-2" data-bs-dismiss="modal">Cancel</a>
+              <a [routerLink]="routes.addProduct" class="btn btn-submit">Submit</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- /Add Unit -->
+
+<!-- Add Variatent -->
+<div class="modal fade" id="add-variation">
+  <div class="modal-dialog modal-dialog-centered custom-modal-two">
+    <div class="modal-content">
+      <div class="page-wrapper-new p-0">
+        <div class="content">
+          <div class="modal-header border-0 custom-modal-header">
+            <div class="page-title">
+              <h4>Add Variation</h4>
+            </div>
+            <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body custom-modal-body">
+            <div class="modal-title-head people-cust-avatar">
+              <h6>Variant Thumbnail</h6>
+            </div>
+            <div class="new-employee-field">
+              <div class="profile-pic-upload">
+                <div class="profile-pic">
+                  <span><i class="ti ti-circle-plus plus-down-add"></i> Add Image</span>
+                </div>
+                <div class="mb-3">
+                  <div class="image-upload mb-0">
+                    <input type="file">
+                    <div class="image-uploads">
+                      <h4>Change Image</h4>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-lg-6 pe-0">
+                <div class="mb-3">
+                  <label class="form-label">Barcode Symbology</label>
+                  <mat-select class="custom-mat-select select" placeholder="Select">
+                    <mat-option value="1">Choose</mat-option>
+                    <mat-option value="1">Code34</mat-option>
+                  </mat-select>
+                </div>
+              </div>
+              <div class="col-lg-6 pe-0">
+                <div class="mb-3">
+                  <div class="input-blocks add-product list">
+                    <label>Item Code</label>
+                    <input type="text" class="form-control list" value="455454478844">
+                    <button type="submit" class="btn btn-primaryadd">
+                      Generate
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div class="col-lg-12">
+                <div class="input-blocks image-upload-down">
+                  <div class="image-upload download">
+                    <input type="file">
+                    <div class="image-uploads">
+                      <img src="assets/img/download-img.png" alt="img">
+                      <h4>Drag and drop a <span>file to upload</span></h4>
+                    </div>
+                  </div>
+                </div>
+                <div class="accordion-body">
+                  <div class="text-editor add-list add">
+                    <div class="col-lg-12">
+                      <div class="add-choosen mb-3">
+                        <div class="phone-img ms-0" [ngStyle]="{'display':isImage[3]?'none':''}">
+                          <img src="assets/img/products/laptop.png" alt="image">
+                          <a href="javascript:void(0);" (click)="imageRemove(3)"><i
+                              class="feather icon-x x-square-add remove-product"></i></a>
+                        </div>
+
+                        <div class="phone-img" [ngStyle]="{'display':isImage[4]?'none':''}">
+                          <img src="assets/img/products/laptop-2.png" alt="image">
+                          <a href="javascript:void(0);" (click)="imageRemove(4)"><i
+                              class="feather icon-x x-square-add remove-product"></i></a>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-lg-6 pe-0">
+                <div class="mb-3">
+                  <label class="form-label">Quantity</label>
+                  <input type="text" class="form-control">
+                </div>
+              </div>
+              <div class="col-lg-6 pe-0">
+                <div class="mb-3">
+                  <label class="form-label">Quantity Alert</label>
+                  <input type="text" class="form-control">
+                </div>
+              </div>
+              <div class="col-lg-6 pe-0">
+                <div class="mb-3">
+                  <label class="form-label">Tax Type</label>
+                  <mat-select class="custom-mat-select select" placeholder="Select">
+                    <mat-option value="1">Choose</mat-option>
+                    <mat-option value="1">Direct</mat-option>
+                    <mat-option value="1">Indirect</mat-option>
+                  </mat-select>
+                </div>
+              </div>
+              <div class="col-lg-6 pe-0">
+                <div class="mb-3">
+                  <label class="form-label">Tax </label>
+                  <mat-select class="custom-mat-select select" placeholder="Select">
+                    <mat-option value="1">Choose</mat-option>
+                    <mat-option value="1">Income Tax</mat-option>
+                    <mat-option value="1">Service Tax</mat-option>
+                  </mat-select>
+                </div>
+              </div>
+              <div class="col-lg-12 pe-0">
+                <div class="mb-3">
+                  <label class="form-label">Discount Type </label>
+                  <mat-select class="custom-mat-select select" placeholder="Select">
+                    <mat-option value="1">Choose</mat-option>
+                    <mat-option value="1">Percentage</mat-option>
+                    <mat-option value="1">Early Payment</mat-option>
+                  </mat-select>
+                </div>
+              </div>
+              <div class="col-lg-12 pe-0">
+                <div>
+                  <label class="form-label">Discount Value</label>
+                  <input type="text" class="form-control">
+                </div>
+              </div>
+            </div>
+
+
+            <div class="modal-footer-btn">
+              <a href="javascript:void(0);" class="btn btn-cancel me-2" data-bs-dismiss="modal">Cancel</a>
+              <a [routerLink]="routes.addProduct" class="btn btn-submit">Submit1</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- /Add Variatent -->

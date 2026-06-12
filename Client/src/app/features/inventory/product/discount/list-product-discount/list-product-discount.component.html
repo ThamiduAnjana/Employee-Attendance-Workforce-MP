@@ -1,0 +1,181 @@
+<div class="page-header">
+  <div class="add-item d-flex">
+    <div class="page-title">
+      <h4>Discount Manager</h4>
+      <h6>Create and manage price-based discounts</h6>
+    </div>
+  </div>
+  <ul class="table-top-head">
+    <li>
+      <a data-bs-toggle="tooltip" data-bs-placement="top" title="Pdf"><img src="assets/img/icons/pdf.svg" alt="img"></a>
+    </li>
+    <li>
+      <a data-bs-toggle="tooltip" data-bs-placement="top" title="Excel"><img src="assets/img/icons/excel.svg" alt="img"></a>
+    </li>
+    <li>
+      <a (click)="refreshDiscounts()" data-bs-toggle="tooltip" data-bs-placement="top" title="Refresh"><i class="ti ti-refresh"></i></a>
+    </li>
+    <li>
+      <a (click)="toggleCollapse()" [class.active]="isCollapsed" data-bs-toggle="tooltip" data-bs-placement="top" title="Collapse" id="collapse-header">
+        @if (!isCollapsed) { <i class="ti ti-chevron-up"></i> }
+        @if (isCollapsed) { <i class="ti ti-chevron-up"></i> }
+      </a>
+    </li>
+  </ul>
+  <div class="page-btn">
+    <a  [routerLink]="routes.addProductDiscount" class="btn btn-primary"><i class="ti ti-circle-plus me-2"></i>Add Discount</a>
+  </div>
+</div>
+
+<!-- Discount List -->
+<div class="card table-list-card">
+  <div class="card-header d-flex align-items-center justify-content-between flex-wrap row-gap-3">
+    <div class="search-set">
+      <div class="search-input">
+        <a href="javascript:void(0);" class="btn btn-searchset"><i class="ti ti-search fs-14 feather-search"></i></a>
+        <div class="dataTables_filter">
+          <label>
+            <input
+              [(ngModel)]="searchValue"
+              [ngModelOptions]="{ standalone: true }"
+              (ngModelChange)="searchData(searchValue)"
+              type="search"
+              class="form-control form-control-sm"
+              placeholder="Search"
+              aria-controls="DataTables_Table_0"
+            />
+          </label>
+        </div>
+      </div>
+    </div>
+    <div class="d-flex table-dropdown my-xl-auto right-content align-items-center flex-wrap row-gap-3">
+      <div class="dropdown me-2">
+        <a href="javascript:void(0);" class="dropdown-toggle btn btn-white btn-md d-inline-flex align-items-center" data-bs-toggle="dropdown">
+          Type
+        </a>
+        <ul class="dropdown-menu dropdown-menu-end p-3">
+          <li><a href="javascript:void(0);" class="dropdown-item rounded-1" (click)="setFilter('type', '')">All</a></li>
+          @for (t of typeOptions; track t.value) {
+            <li><a href="javascript:void(0);" class="dropdown-item rounded-1" (click)="setFilter('type', t.value)">{{ t.label }}</a></li>
+          }
+        </ul>
+      </div>
+      <div class="dropdown me-2">
+        <a href="javascript:void(0);" class="dropdown-toggle btn btn-white btn-md d-inline-flex align-items-center" data-bs-toggle="dropdown">
+          Applies To
+        </a>
+        <ul class="dropdown-menu dropdown-menu-end p-3">
+          <li><a href="javascript:void(0);" class="dropdown-item rounded-1" (click)="setFilter('appliesTo', '')">All</a></li>
+          @for (opt of appliesToOptions; track opt) {
+            <li><a href="javascript:void(0);" class="dropdown-item rounded-1" (click)="setFilter('appliesTo', opt)">{{ opt }}</a></li>
+          }
+        </ul>
+      </div>
+      <div class="dropdown me-2">
+        <a href="javascript:void(0);" class="dropdown-toggle btn btn-white btn-md d-inline-flex align-items-center" data-bs-toggle="dropdown">
+          Status
+        </a>
+        <ul class="dropdown-menu dropdown-menu-end p-3">
+          <li><a href="javascript:void(0);" class="dropdown-item rounded-1" (click)="setFilter('status', '')">All</a></li>
+          @for (s of statusOptions; track s.value) {
+            <li><a href="javascript:void(0);" class="dropdown-item rounded-1" (click)="setFilter('status', s.value)">{{ s.label }}</a></li>
+          }
+        </ul>
+      </div>
+      <div class="dropdown me-2">
+        <a href="javascript:void(0);" class="dropdown-toggle btn btn-white btn-md d-inline-flex align-items-center" data-bs-toggle="dropdown" (click)="$event.stopPropagation()">
+          <i class="ti ti-columns me-1"></i>Columns
+        </a>
+        <ul class="dropdown-menu dropdown-menu-end p-3" style="min-width: 200px;">
+          <li class="dropdown-item-text small text-muted px-2 mb-1">Show / hide columns</li>
+          @for (col of columnOptions; track col.key) {
+            <li>
+              <label class="dropdown-item rounded-1 d-flex align-items-center gap-2 mb-0 cursor-pointer">
+                <input type="checkbox" [checked]="isColumnVisible(col.key)" (change)="toggleColumn(col.key)" (click)="$event.stopPropagation()" />
+                <span>{{ col.label }}</span>
+              </label>
+            </li>
+          }
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="custom-datatable-filter table-responsive">
+      <table class="table datatable">
+        <thead class="thead-light">
+          <tr matSort (matSortChange)="sortData($event)">
+            <th class="no-sort">
+              <label class="checkboxs" (click)="selectAll(initChecked)">
+                <input type="checkbox" id="select-all" [(ngModel)]="initChecked">
+                <span class="checkmarks"></span>
+              </label>
+            </th>
+            @if (isColumnVisible('name')) { <th mat-sort-header="name">Name</th> }
+            @if (isColumnVisible('type')) { <th mat-sort-header="type">Type</th> }
+            @if (isColumnVisible('value')) { <th mat-sort-header="value">Value</th> }
+            @if (isColumnVisible('appliesTo')) { <th mat-sort-header="appliesTo">Applies To</th> }
+            @if (isColumnVisible('customerGroups')) { <th mat-sort-header="customerGroups">Customer Groups</th> }
+            @if (isColumnVisible('dateRange')) { <th mat-sort-header="dateRange">Date Range</th> }
+            @if (isColumnVisible('status')) { <th mat-sort-header="status">Status</th> }
+            <th class="no-sort"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (d of filteredDiscounts; track d.id) {
+            <tr>
+              <td>
+                <label class="checkboxs">
+                  <input type="checkbox" [(ngModel)]="d.isSelected">
+                  <span class="checkmarks"></span>
+                </label>
+              </td>
+              @if (isColumnVisible('name')) { <td>{{ d.name }}</td> }
+              @if (isColumnVisible('type')) { <td>{{ d.type === 'percentage' ? 'Percentage' : 'Fixed Amount' }}</td> }
+              @if (isColumnVisible('value')) { <td>{{ d.valueDisplay }}</td> }
+              @if (isColumnVisible('appliesTo')) { <td>{{ d.appliesTo }}</td> }
+              @if (isColumnVisible('customerGroups')) { <td>{{ d.customerGroups }}</td> }
+              @if (isColumnVisible('dateRange')) { <td>{{ d.dateRange }}</td> }
+              @if (isColumnVisible('status')) {
+                <td>
+                  <span [class]="statusClass(d.status)">{{ d.status | titlecase }}</span>
+                </td>
+              }
+              <td class="action-table-data text-end">
+                <div class="edit-delete-action d-flex justify-content-end">
+                  <a class="me-2 edit-icon p-2" href="javascript:void(0);" (click)="editDiscount(d)" title="Edit">
+                    <i class="feather icon-edit feather-edit"></i>
+                  </a>
+                  @if (d.status === 'active' || d.status === 'disabled') {
+                    <a class="me-2 p-2" href="javascript:void(0);" (click)="toggleEnable(d)" [title]="d.status === 'active' ? 'Disable' : 'Enable'">
+                      <i class="ti ti-toggle-right" [class.text-muted]="d.status === 'disabled'"></i>
+                    </a>
+                  }
+                  <a class="me-2 p-2" href="javascript:void(0);" (click)="deleteDiscount(d)" title="Delete">
+                    <i class="feather icon-trash-2 feather-trash-2"></i>
+                  </a>
+                  <div class="dropdown" data-bs-boundary="viewport" data-bs-strategy="fixed">
+                    <a href="javascript:void(0);" class="dropdown-toggle btn btn-white btn-md d-inline-flex align-items-left" data-bs-toggle="dropdown" aria-expanded="false" [attr.id]="'discount-action-menu-' + d.id">
+                      <i class="ti ti-dots"></i>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end p-3" [attr.aria-labelledby]="'discount-action-menu-' + d.id">
+                      <li><a href="javascript:void(0);" class="dropdown-item rounded-1" (click)="editDiscount(d)">Edit Discount</a></li>
+                      <li><a href="javascript:void(0);" class="dropdown-item rounded-1" (click)="toggleEnable(d)">{{ d.status === 'active' ? 'Disable' : 'Enable' }}</a></li>
+                      <li><a href="javascript:void(0);" class="dropdown-item rounded-1" (click)="deleteDiscount(d)">Delete Discount</a></li>
+                    </ul>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          }
+          @if (filteredDiscounts.length === 0) {
+            <tr>
+              <td [attr.colspan]="visibleColumnCount" class="text-center">No matching records found</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<!-- /Discount List -->

@@ -1,0 +1,43 @@
+// Action column dots dropdown – escape table overflow and show above all content
+.custom-datatable-filter {
+  .action-table-data .dropdown .dropdown-menu,
+  .action-table-data .dropdown .product-list-action-menu {
+    z-index: 9999 !important;
+    position: fixed !important; // escape overflow:auto clipping; Popper sets top/left
+    max-height: 70vh;
+    overflow-y: auto;
+  }
+}
+
+// Product Price Manager modal: ensure dialog is above backdrop and modal is on top
+.product-price-manager-modal-wrapper {
+  z-index: 1050;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  outline: 0;
+
+  .modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1040;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-dialog {
+    position: relative;
+    z-index: 1055;
+    max-width: 95%;
+    width: 100%;
+    margin: 1.75rem auto;
+    pointer-events: auto;
+  }
+}
+
